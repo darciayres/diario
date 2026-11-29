@@ -17,6 +17,17 @@
   vertical-align: middle;
 }
 
+/* Tópico de terapia com o texto na mesma linha do comando: as etiquetas ficam numa fileira só delas
+   e o texto começa embaixo, com os mesmos 12 px de espaço da linha que só tem etiquetas. */
+.editor .linha-etiquetas-texto-abaixo {
+  padding-top: 12px;
+}
+
+.etiquetas--texto-abaixo {
+  display: flex;
+  margin-bottom: 12px;
+}
+
 .etiqueta {
   display: inline-flex;
   align-items: center;

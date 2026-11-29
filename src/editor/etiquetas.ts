@@ -172,21 +172,29 @@ class EtiquetasWidget extends WidgetType {
   readonly hora: string | null
   readonly humor: number | null
   readonly terapia: boolean | null
+  readonly textoAbaixo: boolean
 
-  constructor(hora: string | null, humor: number | null, terapia: boolean | null) {
+  constructor(hora: string | null, humor: number | null, terapia: boolean | null, textoAbaixo = false) {
     super()
     this.hora = hora
     this.humor = humor
     this.terapia = terapia
+    this.textoAbaixo = textoAbaixo
   }
 
   eq(outro: EtiquetasWidget) {
-    return outro.hora === this.hora && outro.humor === this.humor && outro.terapia === this.terapia
+    return (
+      outro.hora === this.hora &&
+      outro.humor === this.humor &&
+      outro.terapia === this.terapia &&
+      outro.textoAbaixo === this.textoAbaixo
+    )
   }
 
   toDOM() {
     const fileira = document.createElement('span')
-    fileira.className = 'etiquetas'
+    // Com texto depois do terapia/ na mesma linha, a fileira ocupa a linha toda e o texto vai para baixo.
+    fileira.className = this.textoAbaixo ? 'etiquetas etiquetas--texto-abaixo' : 'etiquetas'
     if (this.hora !== null) {
       const hora = document.createElement('span')
       hora.className = 'etiqueta etiqueta--hora'
@@ -266,6 +274,7 @@ class FimDaTerapiaWidget extends WidgetType {
 
 const destaque = Decoration.mark({ class: 'comando-ativo' })
 const linhaDeEtiquetas = Decoration.line({ class: 'linha-etiquetas' })
+const linhaComTextoAbaixo = Decoration.line({ class: 'linha-etiquetas-texto-abaixo' })
 const linhaDoFimDaTerapia = Decoration.line({ class: 'linha-fim-terapia' })
 const linhaConcluida = Decoration.line({ class: 'linha-terapia-concluida' })
 
@@ -284,8 +293,17 @@ function decorar(state: EditorState): DecorationSet {
       for (let n = t.linhaDe; n <= t.linhaAte; n++) decoracoes.push(linhaConcluida.range(state.doc.line(n + 1).from))
     } else {
       const linha = state.doc.lineAt(t.de)
+      const textoAbaixo = !t.linhaInteira && t.terapia !== null
       if (t.linhaInteira) decoracoes.push(linhaDeEtiquetas.range(linha.from))
-      decoracoes.push(Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia) }).range(t.de, t.ate))
+      if (textoAbaixo) decoracoes.push(linhaComTextoAbaixo.range(linha.from))
+      // O espaço entre o comando e o texto de baixo some junto, para o texto não começar recuado.
+      const espaco = textoAbaixo ? /^[ \t]*/.exec(state.doc.sliceString(t.ate, linha.to))![0].length : 0
+      decoracoes.push(
+        Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, textoAbaixo) }).range(
+          t.de,
+          t.ate + espaco,
+        ),
+      )
     }
   }
   return Decoration.set(decoracoes, true)
