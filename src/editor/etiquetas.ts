@@ -103,7 +103,10 @@ export function calcularTrechos(texto: string, selecoes: readonly Selecao[], dia
     if (humor) grupos.push([humor])
   }
 
-  // O terapia/ entra na fileira da hora e do humor quando vem logo depois deles, na mesma linha.
+  // O terapia/ entra na fileira da hora e do humor quando vem junto deles, na mesma linha
+  // (antes, no meio ou depois): uma fileira só, sempre na ordem hora, humor e terapia.
+  const juntos = (a: Comando, b: Comando) =>
+    a.linha === b.linha && a.ate <= b.de && texto.slice(a.ate, b.de).trim() === ''
   for (const topico of dia.topicos) {
     const inicio = inicioDaLinha[topico.linhaInicial]
     const terapia: Comando = {
@@ -113,12 +116,15 @@ export function calcularTrechos(texto: string, selecoes: readonly Selecao[], dia
       de: inicio + topico.colunas.de,
       ate: inicio + topico.colunas.ate,
     }
-    const vizinho = grupos.find((g) => {
-      const ultimo = g[g.length - 1]
-      return ultimo.linha === terapia.linha && ultimo.ate <= terapia.de && texto.slice(ultimo.ate, terapia.de).trim() === ''
-    })
-    if (vizinho) vizinho.push(terapia)
-    else grupos.push([terapia])
+    const antes = grupos.find((g) => juntos(g[g.length - 1], terapia))
+    // Uma fileira mostra no máximo uma hora e um humor (dois humores são dois momentos).
+    const repete = (g: Comando[]) => g.some((c) => antes?.some((d) => d.tipo === c.tipo))
+    const depois = grupos.find((g) => g !== antes && juntos(terapia, g[0]) && !repete(g))
+    // Ex.: em `hora/10:00 terapia(T)/ humor/2`, a hora e o humor estavam em fileiras separadas.
+    const grupo = [...(antes ?? []), terapia, ...(depois ?? [])]
+    const resto = grupos.filter((g) => g !== antes && g !== depois)
+    grupos.length = 0
+    grupos.push(...resto, grupo)
   }
 
   const trechos: Trecho[] = []

@@ -56,26 +56,8 @@ export type Comando = Colunas & { tipo: 'hora' | 'humor'; valor: string }
 // Um comando no começo do que sobrou da linha. Maiúsculas valem, porque o teclado
 // do celular costuma começar a linha com maiúscula. O valor nunca é outro comando:
 // em "hora/ humor/4", o hora/ fica vazio e o humor/4 continua sendo um comando.
-const COMANDO = /^(\s*)(hora|humor)\/\s*(?!(?:hora|humor)\/)(\S*)/i
+const COMANDO = /^(\s*)(hora|humor)\/\s*(?!(?:hora|humor)\/|terapia(?:\([^)]*\))?\/)(\S*)/i
 const HORARIO = /^([01]?\d|2[0-3]):([0-5]\d)$/
-
-/**
- * Os comandos de uma linha: o primeiro precisa começar a linha, e cada um dos outros
- * precisa vir logo depois do anterior. O que vem depois disso é texto comum.
- */
-export function comandosDaLinha(linha: string): Comando[] {
-  const comandos: Comando[] = []
-  let pos = 0
-  for (;;) {
-    const achado = COMANDO.exec(linha.slice(pos))
-    if (!achado) break
-    const de = pos + achado[1].length
-    const ate = pos + achado[0].length
-    comandos.push({ tipo: achado[2].toLowerCase() as Comando['tipo'], valor: achado[3], de, ate })
-    pos = ate
-  }
-  return comandos
-}
 
 // O comando de terapia: `terapia/`, `terapia(T)/`, `terapia(F)/` (a letra pode vir em minúscula).
 const TERAPIA = /^(\s*)terapia(?:\(([^)]*)\))?\//i
@@ -86,18 +68,50 @@ const FIM_DA_TERAPIA = /^\s*\/terapia\s*$/i
 type ComandoTerapia = Colunas & { letra: string | null; resto: string }
 
 /**
- * O comando de terapia da linha, se houver: precisa começar a linha ou vir logo depois dos
- * comandos de hora e humor dela (ex.: `hora/14:30 humor/2 terapia(T)/ Prazos`). O que vem
- * depois dele, na mesma linha, já é o texto do tópico.
+ * Os comandos do começo de uma linha: o primeiro precisa começar a linha, e cada um dos outros
+ * precisa vir logo depois do anterior, em qualquer ordem (ex.: `terapia(T)/ hora/14:30 humor/2`).
+ * Vale no máximo um `terapia/` por linha. `fim` é onde acabam os comandos e começa o texto comum.
+ */
+function cadeiaDaLinha(linha: string) {
+  const comandos: Comando[] = []
+  let terapia: (Colunas & { letra: string | null }) | null = null
+  let pos = 0
+  for (;;) {
+    const achado = COMANDO.exec(linha.slice(pos))
+    if (achado) {
+      const de = pos + achado[1].length
+      const ate = pos + achado[0].length
+      comandos.push({ tipo: achado[2].toLowerCase() as Comando['tipo'], valor: achado[3], de, ate })
+      pos = ate
+      continue
+    }
+    const daTerapia: RegExpExecArray | null = terapia ? null : TERAPIA.exec(linha.slice(pos))
+    if (!daTerapia) break
+    terapia = { de: pos + daTerapia[1].length, ate: pos + daTerapia[0].length, letra: daTerapia[2] ?? null }
+    pos = terapia.ate
+  }
+  return { comandos, terapia, fim: pos }
+}
+
+/** Os comandos de hora e humor de uma linha (veja `cadeiaDaLinha`). O que vem depois deles é texto comum. */
+export function comandosDaLinha(linha: string): Comando[] {
+  return cadeiaDaLinha(linha).comandos
+}
+
+/** Onde acabam os comandos do começo da linha (hora, humor e terapia) e começa o texto comum. */
+export function fimDosComandos(linha: string): number {
+  return cadeiaDaLinha(linha).fim
+}
+
+/**
+ * O comando de terapia da linha, se houver: precisa começar a linha ou vir junto dos comandos de
+ * hora e humor dela, antes ou depois deles (ex.: `hora/14:30 humor/2 terapia(T)/ Prazos` ou
+ * `terapia(T)/ hora/14:30 humor/2 Prazos`). O texto depois de todos eles já é o texto do tópico.
  */
 export function terapiaDaLinha(linha: string): ComandoTerapia | null {
-  const comandos = comandosDaLinha(linha)
-  const pos = comandos.length ? comandos[comandos.length - 1].ate : 0
-  const achado = TERAPIA.exec(linha.slice(pos))
-  if (!achado) return null
-  const de = pos + achado[1].length
-  const ate = pos + achado[0].length
-  return { de, ate, letra: achado[2] ?? null, resto: linha.slice(ate).trim() }
+  const { terapia, fim } = cadeiaDaLinha(linha)
+  if (!terapia) return null
+  return { ...terapia, resto: linha.slice(fim).trim() }
 }
 
 export type OpcoesParse = {

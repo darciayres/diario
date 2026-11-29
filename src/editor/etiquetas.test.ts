@@ -141,6 +141,13 @@ describe('terapia na tela (regras do PRODUTO.md)', () => {
     expect(etiqueta).toMatchObject({ tipo: 'etiqueta', hora: '11:00', humor: 1, terapia: true, de: 0, ate: 30 })
   })
 
+  it('com a hora e o humor depois dele (ou em volta dele), fica tudo numa fileira só', () => {
+    const [depois] = calcularTrechos('terapia(T)/ hora/10:00 humor/3 Assunto', [])
+    expect(depois).toMatchObject({ tipo: 'etiqueta', hora: '10:00', humor: 3, terapia: true, de: 0, ate: 30 })
+    const noMeio = calcularTrechos('hora/10:00 terapia(F)/ humor/3 Assunto', []).filter((t) => t.tipo === 'etiqueta')
+    expect(noMeio).toEqual([expect.objectContaining({ hora: '10:00', humor: 3, terapia: false, de: 0, ate: 30 })])
+  })
+
   it('sozinho no começo da linha, vira uma etiqueta à parte; F mostra o tópico como concluído', () => {
     const trechos = calcularTrechos('hora/11:00\nterapia(F)/ Náusea', [])
     expect(trechos).toContainEqual(expect.objectContaining({ tipo: 'etiqueta', hora: null, terapia: false, de: 11, ate: 22 }))

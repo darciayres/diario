@@ -322,3 +322,38 @@ describe('parse: terapia (regras do PRODUTO.md)', () => {
     ])
   })
 })
+
+describe('parse: terapia/ junto da hora e do humor, em qualquer ordem', () => {
+  it('terapia(T)/ hora/ humor/: os três valem, e o tópico é do momento que a hora abre', () => {
+    const dia = parse('Manhã.\nterapia(T)/ hora/10:00 humor/3 Assunto')
+    expect(dia.blocos).toHaveLength(2)
+    expect(dia.blocos[1]).toMatchObject({ hora: '10:00', humor: 3, linhaInicial: 1 })
+    expect(dia.topicos).toHaveLength(1)
+    expect(dia.topicos[0]).toMatchObject({ aberto: true, texto: 'Assunto', bloco: 1, colunas: { de: 0, ate: 11 } })
+    expect(dia.avisos).toEqual([])
+  })
+
+  it('terapia/ entre a hora e o humor também vale', () => {
+    const dia = parse('hora/10:00 terapia(F)/ humor/2 Assunto')
+    expect(dia.blocos[1]).toMatchObject({ hora: '10:00', humor: 2 })
+    expect(dia.topicos[0]).toMatchObject({ aberto: false, texto: 'Assunto', colunas: { de: 11, ate: 22 } })
+  })
+
+  it('um hora/ vazio antes do terapia/ não engole o terapia/', () => {
+    const dia = parse('hora/ terapia(T)/ Assunto')
+    expect(dia.topicos[0]).toMatchObject({ texto: 'Assunto' })
+    expect(dia.avisos.map((a) => a.tipo)).toEqual(['hora-invalida'])
+  })
+
+  it('depois do texto, hora/ e humor/ continuam sendo texto comum', () => {
+    const dia = parse('terapia(T)/ Assunto hora/10:00')
+    expect(dia.blocos).toHaveLength(1)
+    expect(dia.topicos[0].texto).toBe('Assunto hora/10:00')
+  })
+
+  it('só vale um terapia/ por linha', () => {
+    const dia = parse('terapia(T)/ terapia(F)/ Assunto')
+    expect(dia.topicos).toHaveLength(1)
+    expect(dia.topicos[0]).toMatchObject({ aberto: true, texto: 'terapia(F)/ Assunto' })
+  })
+})

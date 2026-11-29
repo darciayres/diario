@@ -1,6 +1,6 @@
 // O que os botões da barra de comandos escrevem no texto. Funções puras:
 // recebem o texto e a posição do cursor e devolvem o texto novo e onde o cursor fica.
-import { blocoDaLinha, comandosDaLinha, parse } from '../parser/index.ts'
+import { blocoDaLinha, comandosDaLinha, fimDosComandos, parse } from '../parser/index.ts'
 
 export type Edicao = { texto: string; cursor: number }
 
@@ -15,9 +15,7 @@ function linhaDoCursor(texto: string, cursor: number) {
 
 /** true se o trecho é vazio ou só tem comandos (e espaços). */
 function soComandos(trecho: string): boolean {
-  const comandos = comandosDaLinha(trecho)
-  const fim = comandos.length ? comandos[comandos.length - 1].ate : 0
-  return trecho.slice(fim).trim() === ''
+  return trecho.slice(fimDosComandos(trecho)).trim() === ''
 }
 
 /**
