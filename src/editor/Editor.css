@@ -74,3 +74,9 @@
   background: var(--comando-fundo-ativo);
   color: var(--comando-texto);
 }
+
+/* Dica de uso de um comando ainda vazio (veja dicaDeUso.ts): na cor do "Escreva aqui...". */
+.dica-de-uso {
+  color: var(--texto-placeholder);
+  pointer-events: none;
+}

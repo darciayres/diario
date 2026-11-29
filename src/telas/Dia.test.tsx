@@ -363,6 +363,31 @@ describe('Tela do dia (hoje)', () => {
     expect(screen.getByText(/só neste aparelho/)).toBeInTheDocument()
   })
 
+  describe('dica de uso', () => {
+    it('com o cursor logo depois de um humor/ vazio, mostra a dica sem pôr nada no texto', async () => {
+      const editor = await abrirEscrevendo()
+      escrever(editor, 'humor/')
+      act(() => {
+        vistaDe(editor).dispatch({ selection: { anchor: 6 } })
+      })
+      expect(document.querySelector('.dica-de-uso')?.textContent).toBe(' seu humor de 1 a 5')
+      expect(textoDo(editor)).toBe('humor/')
+      // Escreveu o número: a dica some.
+      escrever(editor, 'humor/4')
+      act(() => {
+        vistaDe(editor).dispatch({ selection: { anchor: 7 } })
+      })
+      expect(document.querySelector('.dica-de-uso')).toBeNull()
+    })
+
+    it('no modo ler, não há dica', async () => {
+      await salvarDia(HOJE, 'humor/')
+      render(<Hoje />)
+      await acharEditor()
+      expect(document.querySelector('.dica-de-uso')).toBeNull()
+    })
+  })
+
   describe('transições sem tranco', () => {
     /** Simula a área visível de um celular, que encolhe quando o teclado sobe. */
     function simularCelular() {

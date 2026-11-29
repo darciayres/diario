@@ -61,7 +61,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 2.4 Pop-up de humor de 1 a 5; o botão escreve o humor como manda o `PRODUTO.md` (na linha do `hora/` ou num bloco novo com a hora atual).
 - [x] 2.5 Regras do editor para o humor digitado: vai para a linha do `hora/` do bloco; no bloco sem hora, ou num bloco que já tem humor, ganha um `hora/` com a hora atual; aviso de comando inválido.
 - [x] 2.6 Texto de exemplo no dia vazio.
-- [ ] 2.7 Dica de uso nos comandos ainda vazios, na cor do "Escreva aqui...": `hora/` e `humor/` agora; `terapia/` e `lembrete/` ganham a dica nas tarefas 5.2 e 6.1.
+- [x] 2.7 Dica de uso nos comandos ainda vazios, na cor do "Escreva aqui...": `hora/` e `humor/` agora; `terapia/` e `lembrete/` ganham a dica nas tarefas 5.2 e 6.1.
 
 ### Fase 3 — Hoje (lendo)
 - [x] 3.1 Botão de ler/escrever e modo leitura, com os comandos "polidos". No celular, fechar o teclado leva à leitura e tocar no texto volta à escrita.

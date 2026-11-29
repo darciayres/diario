@@ -10,6 +10,7 @@ import type { Modo } from '../componentes/AlternarModo.tsx'
 import { espacoDoTecladoAgora } from '../componentes/useEspacoDoTeclado.ts'
 import { horaAgora } from '../datas.ts'
 import { avisos } from './avisos.ts'
+import { dicaDeUso } from './dicaDeUso.ts'
 import type { Edicao } from './comandos.ts'
 import { etiquetas, posicaoDoToqueNaEtiqueta } from './etiquetas.ts'
 import { MARGEM_DO_CURSOR_EM_CIMA, MARGEM_DO_CURSOR_EMBAIXO } from './margens.ts'
@@ -180,6 +181,8 @@ export function Editor({ texto, aoMudar, modo, aoMudarModo, antesDoFoco, ehHoje 
           diaFuturoNoEditor.of(dia.diaFuturo),
           etiquetas(),
           avisos(),
+          // Comando ainda vazio, com o cursor logo depois: dica de como usar (ex.: humor/ seu humor de 1 a 5).
+          dicaDeUso(),
           // Em dias passados e futuros, o editor nunca insere a hora atual (veja o PRODUTO.md).
           regrasDoHumor({ horaAtual: () => horaAgora(), hoje: dia.ehHoje }),
           // No modo ler, tocar no texto passa para o modo escrever, com o cursor onde a pessoa tocou.
