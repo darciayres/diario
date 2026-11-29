@@ -50,7 +50,7 @@ Regras gerais:
 - **Dica de uso:** no modo escrever, quando o cursor está logo depois de um comando ainda vazio (ao digitar o comando ou ao tocar nele), o app mostra, na cor do "Escreva aqui...", como usar o comando. A dica não entra no texto e some assim que a pessoa escreve:
   - `hora/` *a hora, como 14:30*
   - `humor/` *seu humor de 1 a 5*
-  - `terapia(T)/` *o título do tópico*
+  - `terapia(T)/` *o assunto para a terapia*
   - `lembrete/` *o que lembrar*
 - `humor/1` e `humor/ 1` valem os dois.
 - Um comando escrito errado continua no texto como texto comum, com **fundo de aviso e ícone de alerta**. O aviso só aparece quando o cursor sai da linha (enquanto a pessoa escreve, nada pisca). Com o cursor no comando, um **balão** mostra o motivo e como corrigir:
@@ -99,14 +99,15 @@ Regras gerais:
 
 ### Terapia
 
-- Ao digitar `terapia/`, o app escreve `terapia(T)/` (T = tópico aberto) e o texto que vem depois aparece **em outra cor**, para a pessoa ver que está dentro do tópico.
-- O texto logo depois do comando, na mesma linha, é o **título** do tópico: `terapia(T)/ Prazos da faculdade`. As linhas seguintes, até o fechamento, são a nota.
-- Um Enter começa um parágrafo novo dentro do tópico. **Dois Enters seguidos** (uma linha em branco) fazem o app fechar o tópico: ele escreve `/terapia` no começo dessa linha, e o trecho ganha um destaque.
+- Ao digitar `terapia/`, o app escreve `terapia(T)/`. T = tópico aberto, ainda não falado; F = concluído, já falado.
+- O tópico é todo o texto depois do comando, até o fechamento; não há título à parte. Onde o espaço for curto, como na lista de tópicos, um texto grande termina com "...".
+- Um Enter começa um parágrafo novo dentro do tópico. **Dois Enters seguidos** (uma linha em branco) fazem o app fechar o tópico: ele escreve `/terapia` no começo dessa linha.
 - O `/terapia` fica sempre **sozinho, no começo de uma linha**. Sem ele, o tópico vai até a próxima linha em branco ou até o fim do texto.
 - Um `terapia/` novo, com outro tópico ainda aberto, fecha o anterior e abre outro.
 - O tópico pertence ao **momento** (bloco) da linha onde começa, com a hora e o humor dele.
 - `terapia/` sem a letra (num texto colado, por exemplo) vale como tópico aberto; como todo texto colado, o app não o troca.
-- O destaque nunca depende só de cor: na leitura aparece a etiqueta "Tópico de terapia".
+- **Na tela**, ao ler e ao escrever (como a hora e o humor): o `terapia/` vira a etiqueta "Tópico de terapia", na fileira da hora e do humor do momento; a letra vira um círculo ao lado dela, vazio para T e com check para F; e o `/terapia` vira uma linha que separa o tópico do texto seguinte. O texto de um tópico aberto fica na cor normal; o de um tópico concluído, na cor de texto secundário. O estado nunca depende só de cor: o círculo mostra se o tópico já foi falado.
+- **Tocar no círculo** marca o tópico como falado (T vira F) ou desmarca (F vira T), trocando a letra no texto. **Tocar na etiqueta** mostra o comando como texto, para editar, como nas etiquetas de hora e humor. O círculo tem área de toque de pelo menos 44 px, maior que o desenho.
 - Os tópicos abertos de todos os dias aparecem no **card Tópicos de terapia, dentro da Centralizadora** (não há uma página só para eles). Ao marcar um como concluído, o comando no texto vira `terapia(F)/` e ele sai da lista. A pessoa também pode trocar a letra à mão.
 - **Pelo pop-up "Tópico de terapia"** (título, nota e humor opcional), aberto pelo card Tópicos de terapia da Centralizadora, ao salvar, o app acrescenta ao fim do texto de hoje um momento novo *(formato proposto, a confirmar com o grupo)*:
 
