@@ -37,7 +37,7 @@ Cada dia é **um documento de texto livre**. Humor, hora, lembrete e assuntos pa
 |---|---|---|---|
 | `hora/` | `hora/14:32` | Abre um novo momento do dia (bloco) com horário. O botão insere a hora atual | Sim |
 | `humor/N` | `humor/4` | Registra como a pessoa se sente no momento, de 1 a 5 | Sim |
-| `terapia/` | `terapia(T)/ falar sobre prazos /terapia` | Registra um assunto para levar à terapia | Sim |
+| `terapia/` | `terapia(T)/ falar sobre prazos` | Registra um assunto para levar à terapia; fecha com `/terapia` sozinho numa linha | Sim |
 | `lembrete/` | `lembrete/ ligar pro dentista` | Escrito num dia futuro, aparece em destaque quando o dia chega | Sim |
 | `sentimento/` | `sentimento/an1` | Sentimento por sigla e intensidade de 1 a 3 | Não (lista de siglas em aberto) |
 | `apelido/` | `apelido/ o dia do campeonato` | Dá um nome ao dia inteiro | Não |
@@ -47,6 +47,11 @@ Regras gerais:
 - Os comandos de uma mesma linha valem juntos: se um deles é `hora/`, todos entram no bloco que ele abre, em qualquer ordem. `humor/5 hora/14:30` é o mesmo que `hora/14:30 humor/5`.
 - O editor só mexe no que a pessoa **digita**. Texto colado fica exatamente como veio.
 - Maiúsculas e minúsculas valem igual: `Humor/4` é o mesmo que `humor/4`, porque o teclado do celular costuma começar a linha com maiúscula.
+- **Dica de uso:** no modo escrever, quando o cursor está logo depois de um comando ainda vazio (ao digitar o comando ou ao tocar nele), o app mostra, na cor do "Escreva aqui...", como usar o comando. A dica não entra no texto e some assim que a pessoa escreve:
+  - `hora/` *a hora, como 14:30*
+  - `humor/` *seu humor de 1 a 5*
+  - `terapia(T)/` *o título do tópico*
+  - `lembrete/` *o que lembrar*
 - `humor/1` e `humor/ 1` valem os dois.
 - Um comando escrito errado continua no texto como texto comum, com **fundo de aviso e ícone de alerta**. O aviso só aparece quando o cursor sai da linha (enquanto a pessoa escreve, nada pisca). Com o cursor no comando, um **balão** mostra o motivo e como corrigir:
 
@@ -56,6 +61,7 @@ Regras gerais:
   | Hora inválida, ou sem hora | `hora/25:00`, `hora/abc`, `hora/` | Use a hora assim: hora/14:30 |
   | Dois `hora/` na mesma linha (no segundo) | `hora/14:30 hora/15:00` | Só vale um hora/ por linha |
   | Humor num dia futuro | `humor/4` num dia futuro | Não dá para registrar humor num dia que ainda não chegou |
+  | Letra de terapia que não é T nem F | `terapia(X)/` | Use terapia(T)/ para aberto ou terapia(F)/ para concluído |
 
 ### Hora e blocos
 
@@ -94,7 +100,12 @@ Regras gerais:
 ### Terapia
 
 - Ao digitar `terapia/`, o app escreve `terapia(T)/` (T = tópico aberto) e o texto que vem depois aparece **em outra cor**, para a pessoa ver que está dentro do tópico.
-- Um Enter começa um parágrafo novo dentro do tópico. **Dois Enters seguidos** (uma linha em branco) fazem o app fechar o tópico com `/terapia`, e o trecho ganha um destaque.
+- O texto logo depois do comando, na mesma linha, é o **título** do tópico: `terapia(T)/ Prazos da faculdade`. As linhas seguintes, até o fechamento, são a nota.
+- Um Enter começa um parágrafo novo dentro do tópico. **Dois Enters seguidos** (uma linha em branco) fazem o app fechar o tópico: ele escreve `/terapia` no começo dessa linha, e o trecho ganha um destaque.
+- O `/terapia` fica sempre **sozinho, no começo de uma linha**. Sem ele, o tópico vai até a próxima linha em branco ou até o fim do texto.
+- Um `terapia/` novo, com outro tópico ainda aberto, fecha o anterior e abre outro.
+- O tópico pertence ao **momento** (bloco) da linha onde começa, com a hora e o humor dele.
+- `terapia/` sem a letra (num texto colado, por exemplo) vale como tópico aberto; como todo texto colado, o app não o troca.
 - O destaque nunca depende só de cor: na leitura aparece a etiqueta "Tópico de terapia".
 - Os tópicos abertos de todos os dias aparecem no **card Tópicos de terapia, dentro da Centralizadora** (não há uma página só para eles). Ao marcar um como concluído, o comando no texto vira `terapia(F)/` e ele sai da lista. A pessoa também pode trocar a letra à mão.
 - **Pelo pop-up "Tópico de terapia"** (título, nota e humor opcional), aberto pelo card Tópicos de terapia da Centralizadora, ao salvar, o app acrescenta ao fim do texto de hoje um momento novo *(formato proposto, a confirmar com o grupo)*:
@@ -103,7 +114,8 @@ Regras gerais:
   hora/14:32
   humor/1
   terapia(T)/ Título
-  Nota /terapia
+  Nota
+  /terapia
   ```
 
   Sem humor escolhido, a linha `humor/` não entra.
