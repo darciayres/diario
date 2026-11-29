@@ -39,3 +39,14 @@ describe('dica de uso dos comandos ainda vazios (regra do PRODUTO.md)', () => {
     expect(dica('hora/|', true)).toBe(' a hora, como 14:30')
   })
 })
+
+describe('dica de uso do terapia/', () => {
+  it('com o cursor logo depois de um terapia(T)/ ainda sem texto: o assunto para a terapia', () => {
+    expect(dica('terapia(T)/|')).toBe(' o assunto para a terapia')
+    expect(dica('hora/14:30 terapia(T)/|')).toBe(' o assunto para a terapia')
+  })
+
+  it('some quando já há texto depois', () => {
+    expect(dica('terapia(T)/ Prazos|')).toBeNull()
+  })
+})

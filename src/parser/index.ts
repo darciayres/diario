@@ -31,8 +31,8 @@ export type Aviso = Colunas & {
 export type Topico = {
   /** true para tópico aberto (`terapia(T)/` ou `terapia/` sem letra); false para concluído (`terapia(F)/`). */
   aberto: boolean
-  /** O texto logo depois do comando, na mesma linha (pode ser vazio). */
-  titulo: string
+  /** O texto do tópico: o que vem depois do comando até o fechamento, sem o `/terapia` (pode ser vazio). */
+  texto: string
   /** Linha (começando em 0) do comando `terapia/`. */
   linhaInicial: number
   /** Última linha do tópico: a do `/terapia`, se ele foi fechado; se não, a última antes do fim do tópico. */
@@ -82,13 +82,13 @@ const TERAPIA = /^(\s*)terapia(?:\(([^)]*)\))?\//i
 // O fechamento: `/terapia` sozinho na linha.
 const FIM_DA_TERAPIA = /^\s*\/terapia\s*$/i
 
-/** Um `terapia/` na linha: onde está, a letra escrita entre parênteses (ou null) e o título depois dele. */
-type ComandoTerapia = Colunas & { letra: string | null; titulo: string }
+/** Um `terapia/` na linha: onde está, a letra escrita entre parênteses (ou null) e o texto depois dele. */
+type ComandoTerapia = Colunas & { letra: string | null; resto: string }
 
 /**
  * O comando de terapia da linha, se houver: precisa começar a linha ou vir logo depois dos
  * comandos de hora e humor dela (ex.: `hora/14:30 humor/2 terapia(T)/ Prazos`). O que vem
- * depois dele, na mesma linha, é o título do tópico.
+ * depois dele, na mesma linha, já é o texto do tópico.
  */
 export function terapiaDaLinha(linha: string): ComandoTerapia | null {
   const comandos = comandosDaLinha(linha)
@@ -97,7 +97,7 @@ export function terapiaDaLinha(linha: string): ComandoTerapia | null {
   if (!achado) return null
   const de = pos + achado[1].length
   const ate = pos + achado[0].length
-  return { de, ate, letra: achado[2] ?? null, titulo: linha.slice(ate).trim() }
+  return { de, ate, letra: achado[2] ?? null, resto: linha.slice(ate).trim() }
 }
 
 export type OpcoesParse = {
@@ -172,12 +172,18 @@ export function parse(texto: string, { diaFuturo = false }: OpcoesParse = {}): D
 function topicosDeTerapia(linhas: string[], blocos: Bloco[], avisos: Aviso[]): Topico[] {
   const topicos: Topico[] = []
   let atual: Topico | null = null
+  let primeiraLinha = ''
 
   // Termina o tópico em andamento, com a última linha dele.
   const terminar = (linhaFinal: number, fechado: boolean) => {
     if (!atual) return
     atual.linhaFinal = linhaFinal
     atual.fechado = fechado
+    // O texto: o resto da linha do comando e as linhas seguintes, até o fim (sem o /terapia).
+    const ultimaDoTexto = fechado ? linhaFinal - 1 : linhaFinal
+    atual.texto = [primeiraLinha, ...linhas.slice(atual.linhaInicial + 1, ultimaDoTexto + 1)]
+      .join('\n')
+      .trim()
     topicos.push(atual)
     atual = null
   }
@@ -202,9 +208,10 @@ function topicosDeTerapia(linhas: string[], blocos: Bloco[], avisos: Aviso[]): T
         })
         return
       }
+      primeiraLinha = comando.resto
       atual = {
         aberto: letra !== 'F',
-        titulo: comando.titulo,
+        texto: '',
         linhaInicial: i,
         linhaFinal: i,
         fechado: false,

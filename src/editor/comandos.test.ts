@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escreverHumor, escreverSoHumor, inserirHora } from './comandos.ts'
+import { escreverHumor, escreverSoHumor, escreverTerapia, inserirHora } from './comandos.ts'
 
 /** Mostra o resultado com uma barra | onde fica o cursor, para os testes ficarem fáceis de ler. */
 const comCursor = ({ texto, cursor }: { texto: string; cursor: number }) =>
@@ -117,5 +117,28 @@ describe('botão de humor em dias passados (só humor/N, sem hora)', () => {
 
   it('num bloco que já tem humor: escreve mesmo assim (vira um momento novo, sem hora)', () => {
     expect(soHumor('humor/2\n|', 4)).toBe('humor/2\nhumor/4\n|')
+  })
+})
+
+describe('botão de terapia', () => {
+  const terapia = (marcado: string) => {
+    const { texto, cursor } = ler(marcado)
+    return comCursor(escreverTerapia(texto, cursor))
+  }
+
+  it('numa linha vazia: escreve terapia(T)/, com o cursor logo depois', () => {
+    expect(terapia('|')).toBe('terapia(T)/|')
+  })
+
+  it('logo depois da hora e do humor: fica na mesma linha', () => {
+    expect(terapia('hora/14:30 humor/2 |')).toBe('hora/14:30 humor/2 terapia(T)/|')
+  })
+
+  it('no meio de uma frase: começa uma linha nova', () => {
+    expect(terapia('Dormi mal.|')).toBe('Dormi mal.\nterapia(T)/|')
+  })
+
+  it('com texto depois do cursor: o texto continua depois do comando', () => {
+    expect(terapia('|Prazos')).toBe('terapia(T)/ |Prazos')
   })
 })

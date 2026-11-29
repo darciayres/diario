@@ -108,3 +108,24 @@ export function escreverSoHumor(texto: string, cursor: number, humor: number): E
     cursor: cursor + inserido.length,
   }
 }
+
+/**
+ * Botão de terapia: escreve `terapia(T)/` onde está o cursor (é o que o app escreve quando a pessoa
+ * digita `terapia/`). Pode ficar logo depois da hora e do humor; no meio de uma frase, começa uma
+ * linha nova a partir do cursor. O cursor fica logo depois do comando, onde aparece a dica de uso.
+ */
+export function escreverTerapia(texto: string, cursor: number): Edicao {
+  const linha = linhaDoCursor(texto, cursor)
+  const antes = texto.slice(linha.inicio, cursor)
+  const depois = texto.slice(cursor, linha.fim)
+  const comando = 'terapia(T)/'
+
+  const mesmaLinha = soComandos(antes)
+  const prefixo = !mesmaLinha ? '\n' : antes !== '' && !/\s$/.test(antes) ? ' ' : ''
+  const sufixo = depois.trim() === '' || /^\s/.test(depois) ? '' : ' '
+
+  return {
+    texto: texto.slice(0, cursor) + prefixo + comando + sufixo + texto.slice(cursor),
+    cursor: cursor + prefixo.length + comando.length + sufixo.length,
+  }
+}

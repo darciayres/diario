@@ -227,9 +227,9 @@ describe('blocoDaLinha', () => {
 describe('parse: terapia (regras do PRODUTO.md)', () => {
   const topicos = (texto: string) => parse(texto).topicos
 
-  it('terapia(T)/ abre um tópico; o texto na mesma linha é o título, e as linhas seguintes são a nota', () => {
+  it('terapia(T)/ abre um tópico; o texto vai do comando até o fechamento, sem o /terapia', () => {
     expect(topicos('terapia(T)/ Prazos da faculdade\nQuero falar sobre prazos.\n/terapia')).toEqual([
-      expect.objectContaining({ aberto: true, titulo: 'Prazos da faculdade', linhaInicial: 0, linhaFinal: 2, fechado: true }),
+      expect.objectContaining({ aberto: true, texto: 'Prazos da faculdade\nQuero falar sobre prazos.', linhaInicial: 0, linhaFinal: 2, fechado: true }),
     ])
   })
 
@@ -255,8 +255,8 @@ describe('parse: terapia (regras do PRODUTO.md)', () => {
 
   it('um terapia/ novo, com outro ainda aberto, fecha o anterior e abre outro', () => {
     expect(topicos('terapia(T)/ Prazos\nNota.\nterapia(T)/ Família\nOutra nota.')).toEqual([
-      expect.objectContaining({ titulo: 'Prazos', linhaInicial: 0, linhaFinal: 1 }),
-      expect.objectContaining({ titulo: 'Família', linhaInicial: 2, linhaFinal: 3 }),
+      expect.objectContaining({ texto: 'Prazos\nNota.', linhaInicial: 0, linhaFinal: 1 }),
+      expect.objectContaining({ texto: 'Família\nOutra nota.', linhaInicial: 2, linhaFinal: 3 }),
     ])
   })
 
@@ -268,12 +268,12 @@ describe('parse: terapia (regras do PRODUTO.md)', () => {
 
   it('pode vir na mesma linha, logo depois da hora e do humor', () => {
     const dia = parse('hora/14:32 humor/1 terapia(T)/ Ansiedade')
-    expect(dia.topicos).toEqual([expect.objectContaining({ titulo: 'Ansiedade', colunas: { de: 19, ate: 30 } })])
+    expect(dia.topicos).toEqual([expect.objectContaining({ texto: 'Ansiedade', colunas: { de: 19, ate: 30 } })])
     expect(dia.blocos[dia.topicos[0].bloco]).toMatchObject({ hora: '14:32', humor: 1 })
   })
 
   it('terapia/ sem letra vale como tópico aberto', () => {
-    expect(topicos('terapia/ Prazos')).toEqual([expect.objectContaining({ aberto: true, titulo: 'Prazos' })])
+    expect(topicos('terapia/ Prazos')).toEqual([expect.objectContaining({ aberto: true, texto: 'Prazos' })])
   })
 
   it('terapia(F)/ é um tópico concluído', () => {
@@ -309,8 +309,8 @@ describe('parse: terapia (regras do PRODUTO.md)', () => {
     expect(parse('Acordei.\n/terapia').avisos).toEqual([])
   })
 
-  it('o título pode ficar vazio', () => {
-    expect(topicos('terapia(T)/\nNota.')).toEqual([expect.objectContaining({ titulo: '', linhaFinal: 1 })])
+  it('o texto pode começar na linha de baixo', () => {
+    expect(topicos('terapia(T)/\nNota.')).toEqual([expect.objectContaining({ texto: 'Nota.', linhaFinal: 1 })])
   })
 
   it('não muda os blocos nem os humores do dia', () => {

@@ -237,13 +237,59 @@ describe('Tela do dia (hoje)', () => {
     expect(textoDo(editor)).toBe('não pode sumir')
   })
 
-  it('a barra de comandos mostra só os botões de hora e humor', async () => {
+  it('a barra de comandos mostra os botões de hora, humor e terapia, nessa ordem', async () => {
     await abrirEscrevendo()
     const barra = screen.getByRole('toolbar', { name: 'Comandos' })
     expect(within(barra).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Inserir a hora atual',
       'Escolher o humor',
+      'Escrever um tópico de terapia',
     ])
+  })
+
+  it('o botão de terapia escreve terapia(T)/ onde está o cursor, com a dica de uso', async () => {
+    const editor = await abrirEscrevendo()
+    fireEvent.click(screen.getByRole('button', { name: 'Escrever um tópico de terapia' }))
+    expect(textoDo(editor)).toBe('terapia(T)/')
+    expect(document.querySelector('.dica-de-uso')?.textContent).toBe(' o assunto para a terapia')
+  })
+
+  describe('terapia digitada', () => {
+    /** Digita no lugar do cursor, como o teclado faz. */
+    function digitar(editor: HTMLElement, texto: string) {
+      const vista = vistaDe(editor)
+      act(() => {
+        const pos = vista.state.selection.main.head
+        vista.dispatch({ changes: { from: pos, insert: texto }, selection: { anchor: pos + texto.length }, userEvent: 'input.type' })
+      })
+    }
+
+    it('terapia/ digitado vira terapia(T)/, também com maiúscula', async () => {
+      const editor = await abrirEscrevendo()
+      for (const letra of 'Terapia/') digitar(editor, letra)
+      expect(textoDo(editor)).toBe('Terapia(T)/')
+      expect(vistaDe(editor).state.selection.main.head).toBe('Terapia(T)/'.length)
+    })
+
+    it('dois Enters seguidos dentro do tópico o fecham com /terapia', async () => {
+      const editor = await abrirEscrevendo()
+      escrever(editor, 'terapia(T)/ Prazos\nQuero falar sobre prazos.')
+      act(() => {
+        vistaDe(editor).dispatch({ selection: { anchor: textoDo(editor).length } })
+      })
+      digitar(editor, '\n')
+      expect(textoDo(editor)).toBe('terapia(T)/ Prazos\nQuero falar sobre prazos.\n')
+      digitar(editor, '\n')
+      expect(textoDo(editor)).toBe('terapia(T)/ Prazos\nQuero falar sobre prazos.\n/terapia\n')
+    })
+
+    it('texto colado fica como veio', async () => {
+      const editor = await abrirEscrevendo()
+      act(() => {
+        vistaDe(editor).dispatch({ changes: { from: 0, insert: 'terapia/ Prazos' }, userEvent: 'input.paste' })
+      })
+      expect(textoDo(editor)).toBe('terapia/ Prazos')
+    })
   })
 
   it('o botão de hora escreve a hora atual no texto', async () => {

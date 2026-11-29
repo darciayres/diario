@@ -182,8 +182,11 @@ describe('faixa da semana', () => {
     await acharEditor()
     fireEvent.click(screen.getByRole('button', { name: 'Escrever' }))
     expect(document.querySelector('.etiqueta')).toBeNull()
-    // Num dia futuro, a barra de comandos não tem nenhum botão no MVP: não aparece.
-    expect(screen.queryByRole('toolbar', { name: 'Comandos' })).not.toBeInTheDocument()
+    // Num dia futuro, a barra de comandos só tem o botão de terapia.
+    const barraDeComandos = screen.getByRole('toolbar', { name: 'Comandos' })
+    expect(within(barraDeComandos).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Escrever um tópico de terapia',
+    ])
   })
 
   it('arrastando para o lado, vai para a semana seguinte ou para a anterior', async () => {

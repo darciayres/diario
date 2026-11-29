@@ -1,10 +1,11 @@
 // Barra de comandos do Escritor ("command bar" no Figma), fixa logo acima do teclado.
-// No MVP ficam só os botões de hora e de humor; sentimento e apelido ficam escondidos,
-// e terapia e lembrete entram nas fases 5 e 6.
+// No MVP ficam os botões de hora, de humor e de terapia; sentimento e apelido ficam escondidos,
+// e o de lembrete entra na fase 6.
 import { useState, type CSSProperties } from 'react'
 import iconeRecolher from '../assets/icones/chevron_right.svg'
 import iconeHora from '../assets/icones/alarm.svg'
 import iconeHumor from '../assets/icones/sentiment_satisfied_alt.svg'
+import iconeTerapia from '../assets/icones/supervised_user_circle.svg'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import './BarraDeComandos.css'
 import { naoTirarFoco } from './naoTirarFoco.ts'
@@ -14,12 +15,15 @@ type Props = {
   tecladoAberto: boolean
   /** false em dias que não são hoje: o botão de hora some (ele escreve a hora de agora). Padrão: true. */
   mostrarHora?: boolean
+  /** false em dias futuros: o botão de humor some (ninguém registra humor num dia que não chegou). Padrão: true. */
+  mostrarHumor?: boolean
   /** Quanto da parte de baixo da tela o teclado cobre, em pixels: a barra fica logo acima dele. */
   espacoDoTeclado: number
   /** true quando o teclado começou a descer: a barra desce junto e some atrás dele. */
   saindo?: boolean
   aoInserirHora: () => void
   aoEscolherHumor: (humor: number) => void
+  aoEscreverTerapia: () => void
   /** Devolve o foco ao texto depois de um toque (garantia extra para o teclado não descer). */
   aoTocar?: () => void
 }
@@ -38,10 +42,12 @@ function ehSafariDoIphone(): boolean {
 export function BarraDeComandos({
   tecladoAberto,
   mostrarHora = true,
+  mostrarHumor = true,
   espacoDoTeclado,
   saindo = false,
   aoInserirHora,
   aoEscolherHumor,
+  aoEscreverTerapia,
   aoTocar,
 }: Props) {
   const [humorAberto, setHumorAberto] = useState(false)
@@ -108,18 +114,33 @@ export function BarraDeComandos({
               <img src={iconeHora} alt="" width={24} height={24} />
             </button>
           )}
+          {mostrarHumor && (
+            <button
+              type="button"
+              className="barra-comandos__botao"
+              aria-label="Escolher o humor"
+              aria-expanded={humorAberto}
+              {...naoTirarFoco}
+              onClick={() => {
+                setHumorAberto((aberto) => !aberto)
+                aoTocar?.()
+              }}
+            >
+              <img src={iconeHumor} alt="" width={24} height={24} />
+            </button>
+          )}
+          {/* Figma: "falar na terapia", depois da hora e do humor. */}
           <button
             type="button"
             className="barra-comandos__botao"
-            aria-label="Escolher o humor"
-            aria-expanded={humorAberto}
+            aria-label="Escrever um tópico de terapia"
             {...naoTirarFoco}
             onClick={() => {
-              setHumorAberto((aberto) => !aberto)
-              aoTocar?.()
+              setHumorAberto(false)
+              aoEscreverTerapia()
             }}
           >
-            <img src={iconeHumor} alt="" width={24} height={24} />
+            <img src={iconeTerapia} alt="" width={24} height={24} />
           </button>
         </div>
         <button
