@@ -74,7 +74,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 4.5 Humor sem hora fora do dia de hoje: em dias passados, a barra de comandos aparece com o botão de humor, que escreve só `humor/N`; o app não mexe no humor digitado; um segundo humor no mesmo bloco abre um momento novo, sem aviso (regra nova do `PRODUTO.md`).
 
 ### Fase 5 — Terapia
-- [ ] 5.1 Parser de `terapia/`, com testes.
+- [x] 5.1 Parser de `terapia/`, com testes.
 - [ ] 5.2 No editor: texto em outra cor, fechamento com dois Enters e botão de terapia na barra, que só escreve `terapia/` onde está o cursor.
 - [ ] 5.3 Etiqueta "Tópico de terapia" no modo leitura.
 - [ ] 5.4 Centralizadora com o card Tópicos de terapia: lista dos abertos e marcar como concluído (vira `terapia(F)/`). Abre pelo botão Central da barra lateral.

@@ -23,13 +23,32 @@ export type Bloco = {
 export type Aviso = Colunas & {
   /** Linha (começando em 0) a que o aviso se refere. */
   linha: number
-  tipo: 'humor-invalido' | 'hora-invalida' | 'hora-repetida' | 'humor-no-futuro'
+  tipo: 'humor-invalido' | 'hora-invalida' | 'hora-repetida' | 'humor-no-futuro' | 'terapia-letra-invalida'
   mensagem: string
+}
+
+/** Um tópico de terapia: `terapia(T)/ Título`, a nota nas linhas seguintes e, ao fim, `/terapia`. */
+export type Topico = {
+  /** true para tópico aberto (`terapia(T)/` ou `terapia/` sem letra); false para concluído (`terapia(F)/`). */
+  aberto: boolean
+  /** O texto logo depois do comando, na mesma linha (pode ser vazio). */
+  titulo: string
+  /** Linha (começando em 0) do comando `terapia/`. */
+  linhaInicial: number
+  /** Última linha do tópico: a do `/terapia`, se ele foi fechado; se não, a última antes do fim do tópico. */
+  linhaFinal: number
+  /** true se o tópico termina com `/terapia`. */
+  fechado: boolean
+  /** Posição do comando `terapia/` na linha inicial. */
+  colunas: Colunas
+  /** Índice, em `blocos`, do momento a que o tópico pertence (o da linha onde ele começa). */
+  bloco: number
 }
 
 export type Dia = {
   blocos: Bloco[]
   avisos: Aviso[]
+  topicos: Topico[]
 }
 
 export type Comando = Colunas & { tipo: 'hora' | 'humor'; valor: string }
@@ -56,6 +75,29 @@ export function comandosDaLinha(linha: string): Comando[] {
     pos = ate
   }
   return comandos
+}
+
+// O comando de terapia: `terapia/`, `terapia(T)/`, `terapia(F)/` (a letra pode vir em minúscula).
+const TERAPIA = /^(\s*)terapia(?:\(([^)]*)\))?\//i
+// O fechamento: `/terapia` sozinho na linha.
+const FIM_DA_TERAPIA = /^\s*\/terapia\s*$/i
+
+/** Um `terapia/` na linha: onde está, a letra escrita entre parênteses (ou null) e o título depois dele. */
+type ComandoTerapia = Colunas & { letra: string | null; titulo: string }
+
+/**
+ * O comando de terapia da linha, se houver: precisa começar a linha ou vir logo depois dos
+ * comandos de hora e humor dela (ex.: `hora/14:30 humor/2 terapia(T)/ Prazos`). O que vem
+ * depois dele, na mesma linha, é o título do tópico.
+ */
+export function terapiaDaLinha(linha: string): ComandoTerapia | null {
+  const comandos = comandosDaLinha(linha)
+  const pos = comandos.length ? comandos[comandos.length - 1].ate : 0
+  const achado = TERAPIA.exec(linha.slice(pos))
+  if (!achado) return null
+  const de = pos + achado[1].length
+  const ate = pos + achado[0].length
+  return { de, ate, letra: achado[2] ?? null, titulo: linha.slice(ate).trim() }
 }
 
 export type OpcoesParse = {
@@ -119,7 +161,64 @@ export function parse(texto: string, { diaFuturo = false }: OpcoesParse = {}): D
     }
   })
 
-  return { blocos, avisos }
+  return { blocos, avisos, topicos: topicosDeTerapia(linhas, blocos, avisos) }
+}
+
+/**
+ * Os tópicos de terapia do texto (regras do PRODUTO.md, seção Terapia). Um tópico começa no
+ * `terapia/` e vai até o `/terapia` sozinho numa linha. Sem ele, vai até a próxima linha em
+ * branco, até um `terapia/` novo (que fecha o anterior e abre outro) ou até o fim do texto.
+ */
+function topicosDeTerapia(linhas: string[], blocos: Bloco[], avisos: Aviso[]): Topico[] {
+  const topicos: Topico[] = []
+  let atual: Topico | null = null
+
+  // Termina o tópico em andamento, com a última linha dele.
+  const terminar = (linhaFinal: number, fechado: boolean) => {
+    if (!atual) return
+    atual.linhaFinal = linhaFinal
+    atual.fechado = fechado
+    topicos.push(atual)
+    atual = null
+  }
+
+  linhas.forEach((linha, i) => {
+    if (atual && FIM_DA_TERAPIA.test(linha)) {
+      terminar(i, true)
+      return
+    }
+    const comando = terapiaDaLinha(linha)
+    if (comando) {
+      // Um tópico novo fecha o anterior, que termina na linha de cima.
+      terminar(i - 1, false)
+      const letra = comando.letra?.trim().toUpperCase() ?? null
+      if (letra !== null && letra !== 'T' && letra !== 'F') {
+        avisos.push({
+          linha: i,
+          de: comando.de,
+          ate: comando.ate,
+          tipo: 'terapia-letra-invalida',
+          mensagem: 'Use terapia(T)/ para aberto ou terapia(F)/ para concluído',
+        })
+        return
+      }
+      atual = {
+        aberto: letra !== 'F',
+        titulo: comando.titulo,
+        linhaInicial: i,
+        linhaFinal: i,
+        fechado: false,
+        colunas: { de: comando.de, ate: comando.ate },
+        bloco: blocos.indexOf(blocoDaLinha(blocos, i)),
+      }
+      return
+    }
+    // Uma linha em branco termina o tópico (é a linha dos "dois Enters").
+    if (atual && linha.trim() === '') terminar(i - 1, false)
+  })
+  terminar(linhas.length - 1, false)
+
+  return topicos
 }
 
 /** Devolve o bloco onde está a linha (a última linha de comando que abriu bloco até ela). */

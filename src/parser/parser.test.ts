@@ -223,3 +223,102 @@ describe('blocoDaLinha', () => {
     expect(blocoDaLinha(parse('hora/08:00\nx').blocos, 0).hora).toBe('08:00')
   })
 })
+
+describe('parse: terapia (regras do PRODUTO.md)', () => {
+  const topicos = (texto: string) => parse(texto).topicos
+
+  it('terapia(T)/ abre um tópico; o texto na mesma linha é o título, e as linhas seguintes são a nota', () => {
+    expect(topicos('terapia(T)/ Prazos da faculdade\nQuero falar sobre prazos.\n/terapia')).toEqual([
+      expect.objectContaining({ aberto: true, titulo: 'Prazos da faculdade', linhaInicial: 0, linhaFinal: 2, fechado: true }),
+    ])
+  })
+
+  it('o /terapia sozinho no começo de uma linha fecha o tópico', () => {
+    const [t] = topicos('terapia(T)/ Prazos\nNota.\n/terapia\nDepois do tópico.')
+    expect(t).toMatchObject({ linhaFinal: 2, fechado: true })
+  })
+
+  it('/terapia no meio ou no fim de uma linha com texto não fecha (é texto comum)', () => {
+    const [t] = topicos('terapia(T)/ Prazos\nNota /terapia\nAinda no tópico.')
+    expect(t).toMatchObject({ linhaFinal: 2, fechado: false })
+  })
+
+  it('sem /terapia, o tópico vai até a próxima linha em branco', () => {
+    const [t] = topicos('terapia(T)/ Prazos\nNota.\n\nOutro assunto.')
+    expect(t).toMatchObject({ linhaInicial: 0, linhaFinal: 1, fechado: false })
+  })
+
+  it('sem /terapia nem linha em branco, o tópico vai até o fim do texto', () => {
+    const [t] = topicos('Acordei.\nterapia(T)/ Prazos\nNota.\nMais nota.')
+    expect(t).toMatchObject({ linhaInicial: 1, linhaFinal: 3, fechado: false })
+  })
+
+  it('um terapia/ novo, com outro ainda aberto, fecha o anterior e abre outro', () => {
+    expect(topicos('terapia(T)/ Prazos\nNota.\nterapia(T)/ Família\nOutra nota.')).toEqual([
+      expect.objectContaining({ titulo: 'Prazos', linhaInicial: 0, linhaFinal: 1 }),
+      expect.objectContaining({ titulo: 'Família', linhaInicial: 2, linhaFinal: 3 }),
+    ])
+  })
+
+  it('o tópico pertence ao momento da linha onde começa, com a hora e o humor dele', () => {
+    const dia = parse('Acordei.\nhora/14:30 humor/2\nReunião difícil.\nterapia(T)/ Prazos\nNota.\n/terapia\nhora/18:00 humor/4')
+    const [t] = dia.topicos
+    expect(dia.blocos[t.bloco]).toMatchObject({ hora: '14:30', humor: 2 })
+  })
+
+  it('pode vir na mesma linha, logo depois da hora e do humor', () => {
+    const dia = parse('hora/14:32 humor/1 terapia(T)/ Ansiedade')
+    expect(dia.topicos).toEqual([expect.objectContaining({ titulo: 'Ansiedade', colunas: { de: 19, ate: 30 } })])
+    expect(dia.blocos[dia.topicos[0].bloco]).toMatchObject({ hora: '14:32', humor: 1 })
+  })
+
+  it('terapia/ sem letra vale como tópico aberto', () => {
+    expect(topicos('terapia/ Prazos')).toEqual([expect.objectContaining({ aberto: true, titulo: 'Prazos' })])
+  })
+
+  it('terapia(F)/ é um tópico concluído', () => {
+    expect(topicos('terapia(F)/ Prazos\nNota.\n/terapia')).toEqual([expect.objectContaining({ aberto: false })])
+  })
+
+  it('letra que não é T nem F é erro: ganha aviso e não abre tópico', () => {
+    const dia = parse('terapia(X)/ Prazos\nNota.')
+    expect(dia.topicos).toEqual([])
+    expect(dia.avisos).toEqual([
+      expect.objectContaining({
+        tipo: 'terapia-letra-invalida',
+        linha: 0,
+        de: 0,
+        ate: 11,
+        mensagem: 'Use terapia(T)/ para aberto ou terapia(F)/ para concluído',
+      }),
+    ])
+  })
+
+  it('maiúsculas e minúsculas valem igual', () => {
+    const [t] = topicos('Terapia(t)/ Prazos\nNota.\n/TERAPIA')
+    expect(t).toMatchObject({ aberto: true, fechado: true })
+    expect(topicos('TERAPIA(f)/ X')).toEqual([expect.objectContaining({ aberto: false })])
+  })
+
+  it('no meio de uma frase, terapia/ é texto comum', () => {
+    expect(topicos('quero falar na terapia/ sobre isso')).toEqual([])
+  })
+
+  it('/terapia sem tópico aberto é texto comum', () => {
+    expect(topicos('Acordei.\n/terapia')).toEqual([])
+    expect(parse('Acordei.\n/terapia').avisos).toEqual([])
+  })
+
+  it('o título pode ficar vazio', () => {
+    expect(topicos('terapia(T)/\nNota.')).toEqual([expect.objectContaining({ titulo: '', linhaFinal: 1 })])
+  })
+
+  it('não muda os blocos nem os humores do dia', () => {
+    const texto = 'hora/14:30 humor/2\nterapia(T)/ Prazos\nhumor/4\n/terapia'
+    expect(parse(texto).blocos.map((b) => [b.hora, b.humor])).toEqual([
+      [null, null],
+      ['14:30', 2],
+      [null, 4],
+    ])
+  })
+})
