@@ -76,7 +76,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 ### Fase 5 — Terapia
 - [x] 5.1 Parser de `terapia/`, com testes.
 - [x] 5.2 No editor: `terapia/` digitado vira `terapia(T)/`, fechamento com dois Enters, dica de uso do `terapia/` e botão de terapia na barra (depois da hora e do humor), que só escreve `terapia/` onde está o cursor.
-- [ ] 5.3 Na tela, ao ler e ao escrever: etiqueta "Tópico de terapia" com o círculo (vazio para T, com check para F), a linha no lugar do `/terapia` e o texto do tópico concluído na cor secundária. Tocar no círculo marca e desmarca o tópico.
+- [x] 5.3 Na tela, ao ler e ao escrever: etiqueta "Tópico de terapia" com o círculo (vazio para T, com check para F), a linha no lugar do `/terapia` e o texto do tópico concluído na cor secundária. Tocar no círculo marca e desmarca o tópico.
 - [ ] 5.4 Centralizadora com o card Tópicos de terapia: lista dos abertos e marcar como concluído (vira `terapia(F)/`). Abre pelo botão Central da barra lateral.
 - [ ] 5.5 Pop-up "Tópico de terapia", aberto pelo card da Centralizadora: ao salvar, escreve o momento no texto de hoje, no formato do `PRODUTO.md`.
 

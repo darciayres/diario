@@ -254,6 +254,29 @@ describe('Tela do dia (hoje)', () => {
     expect(document.querySelector('.dica-de-uso')?.textContent).toBe(' o assunto para a terapia')
   })
 
+  describe('terapia na tela', () => {
+    it('mostra a etiqueta e o círculo; tocar no círculo marca como falado e desmarca, sem sair do modo ler', async () => {
+      await salvarDia(HOJE, 'hora/11:00 humor/1 terapia(T)/ Náusea\n/terapia\nDepois.')
+      render(<Hoje />)
+      const editor = await acharEditor()
+      const circulo = () => screen.getByRole('checkbox', { name: 'Falado na terapia' })
+      expect(screen.getByText('Tópico de terapia')).toBeInTheDocument()
+      expect(circulo()).toHaveAttribute('aria-checked', 'false')
+      expect(screen.getByRole('separator', { name: 'Fim do tópico de terapia' })).toBeInTheDocument()
+
+      fireEvent.mouseDown(circulo())
+      fireEvent.click(circulo())
+      expect(textoDo(editor)).toBe('hora/11:00 humor/1 terapia(F)/ Náusea\n/terapia\nDepois.')
+      expect(circulo()).toHaveAttribute('aria-checked', 'true')
+      expect(editor).toHaveAttribute('contenteditable', 'false')
+      expect(document.querySelector('.linha-terapia-concluida')).not.toBeNull()
+
+      fireEvent.mouseDown(circulo())
+      expect(textoDo(editor)).toBe('hora/11:00 humor/1 terapia(T)/ Náusea\n/terapia\nDepois.')
+      await waitFor(async () => expect(await carregarDia(HOJE)).toBe('hora/11:00 humor/1 terapia(T)/ Náusea\n/terapia\nDepois.'))
+    })
+  })
+
   describe('terapia digitada', () => {
     /** Digita no lugar do cursor, como o teclado faz. */
     function digitar(editor: HTMLElement, texto: string) {

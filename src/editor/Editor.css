@@ -1,4 +1,4 @@
-/* Etiquetas "Hora" e "Humor" (Figma, seção Componentes em uso). */
+/* Etiquetas "Hora", "Humor" e "Tag - Tópico de Terapia" (Figma, seção Componentes em uso). */
 
 .editor {
   width: 100%;
@@ -79,4 +79,53 @@
 .dica-de-uso {
   color: var(--texto-placeholder);
   pointer-events: none;
+}
+
+/* Tópico de terapia (Figma: "Tag - Tópico de Terapia", T e F): a etiqueta e, ao lado, o círculo. */
+.etiqueta-terapia {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.etiqueta--terapia {
+  box-sizing: border-box;
+  gap: 6px;
+  height: 31px;
+  padding: 2.5px 8px 2.5px 6px;
+  border-radius: 12px;
+  color: var(--texto-principal);
+}
+
+/* O círculo: 20 px no desenho, mas a área de toque vai além dele (pelo menos 44 px). */
+.etiqueta-terapia__circulo {
+  position: relative;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.etiqueta-terapia__circulo::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+/* A linha no lugar do /terapia (Figma: "Divider"), com 12 px de espaço em cima e embaixo. */
+.editor .linha-fim-terapia {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  line-height: 0;
+}
+
+.fim-terapia {
+  display: block;
+  height: 0;
+  border-top: 1px solid var(--borda-padrao);
+}
+
+/* Texto de um tópico já falado (F): na cor de texto secundário. */
+.editor .linha-terapia-concluida {
+  color: var(--texto-secundario);
 }

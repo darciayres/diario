@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularTrechos, posicaoAoTocar } from './etiquetas.ts'
+import { calcularTrechos, posicaoAoTocar, trocaDaLetraDaTerapia } from './etiquetas.ts'
 
 const semCursor: { from: number; to: number }[] = []
 const cursorEm = (pos: number) => [{ from: pos, to: pos }]
@@ -12,25 +12,25 @@ describe('etiquetas: o que vira etiqueta', () => {
   it('hora/ numa linha e humor/ na de baixo viram uma fileira só', () => {
     const texto = 'hora/08:30\nhumor/5\nO dia foi ótimo'
     expect(calcularTrechos(texto, semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 18, hora: '08:30', humor: 5, linhaInteira: true, fimHora: 10, fimHumor: 18 },
+      { tipo: 'etiqueta', de: 0, ate: 18, hora: '08:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null },
     ])
   })
 
   it('hora/ sem humor vira só a etiqueta de hora', () => {
     expect(calcularTrechos('hora/09:40', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 10, hora: '09:40', humor: null, linhaInteira: true, fimHora: 10, fimHumor: null },
+      { tipo: 'etiqueta', de: 0, ate: 10, hora: '09:40', humor: null, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null },
     ])
   })
 
   it('humor/ sem hora (no bloco inicial) vira só a etiqueta de humor', () => {
     expect(calcularTrechos('humor/ 2', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 8, hora: null, humor: 2, linhaInteira: true, fimHora: null, fimHumor: 8 },
+      { tipo: 'etiqueta', de: 0, ate: 8, hora: null, humor: 2, terapia: null, linhaInteira: true, fimHora: null, fimHumor: 8, fimTerapia: null, inicioTerapia: null },
     ])
   })
 
   it('comando seguido de texto na mesma linha: só o comando vira etiqueta', () => {
     expect(calcularTrechos('hora/14:32 fui almoçar', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 10, hora: '14:32', humor: null, linhaInteira: false, fimHora: 10, fimHumor: null },
+      { tipo: 'etiqueta', de: 0, ate: 10, hora: '14:32', humor: null, terapia: null, linhaInteira: false, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null },
     ])
   })
 
@@ -67,7 +67,7 @@ describe('etiquetas: o que vira etiqueta', () => {
 describe('etiquetas: vários comandos na mesma linha', () => {
   it('hora/14:30 humor/5 sozinhos na linha viram uma fileira só', () => {
     expect(calcularTrechos('hora/14:30 humor/5\nalmocei', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 18, hora: '14:30', humor: 5, linhaInteira: true, fimHora: 10, fimHumor: 18 },
+      { tipo: 'etiqueta', de: 0, ate: 18, hora: '14:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null },
     ])
   })
 
@@ -132,5 +132,38 @@ describe('etiquetas: tocar põe o cursor no fim do comando', () => {
 
   it('posição que não é de etiqueta não muda nada', () => {
     expect(posicaoAoTocar(texto, 0, 'hora')).toBeNull()
+  })
+})
+
+describe('terapia na tela (regras do PRODUTO.md)', () => {
+  it('o terapia/ vira a etiqueta na fileira da hora e do humor, quando vem logo depois deles', () => {
+    const [etiqueta] = calcularTrechos('hora/11:00 humor/1 terapia(T)/ Náusea', [])
+    expect(etiqueta).toMatchObject({ tipo: 'etiqueta', hora: '11:00', humor: 1, terapia: true, de: 0, ate: 30 })
+  })
+
+  it('sozinho no começo da linha, vira uma etiqueta à parte; F mostra o tópico como concluído', () => {
+    const trechos = calcularTrechos('hora/11:00\nterapia(F)/ Náusea', [])
+    expect(trechos).toContainEqual(expect.objectContaining({ tipo: 'etiqueta', hora: null, terapia: false, de: 11, ate: 22 }))
+  })
+
+  it('o /terapia vira uma linha; com o cursor em cima, volta a ser texto', () => {
+    const texto = 'terapia(T)/ Prazos\nNota.\n/terapia\nDepois.'
+    expect(calcularTrechos(texto, [])).toContainEqual({ tipo: 'fim-terapia', de: 25, ate: 33 })
+    expect(calcularTrechos(texto, [{ from: 30, to: 30 }])).toContainEqual({ tipo: 'ativo', de: 25, ate: 33 })
+  })
+
+  it('o texto de um tópico concluído fica marcado para a cor secundária, sem a linha do /terapia', () => {
+    const trechos = calcularTrechos('terapia(F)/ Prazos\nNota.\n/terapia\nDepois.', [])
+    expect(trechos).toContainEqual(expect.objectContaining({ tipo: 'concluido', linhaDe: 0, linhaAte: 1 }))
+    expect(calcularTrechos('terapia(T)/ Prazos\nNota.', []).some((t) => t.tipo === 'concluido')).toBe(false)
+  })
+})
+
+describe('tocar no círculo da terapia', () => {
+  it('T vira F e F vira T; sem letra, ganha (F)', () => {
+    expect(trocaDaLetraDaTerapia('terapia(T)/ X', 0)).toEqual({ de: 7, ate: 10, inserir: '(F)' })
+    expect(trocaDaLetraDaTerapia('hora/11:00 terapia(F)/ X', 11)).toEqual({ de: 18, ate: 21, inserir: '(T)' })
+    expect(trocaDaLetraDaTerapia('Terapia(t)/ X', 0)).toEqual({ de: 7, ate: 10, inserir: '(F)' })
+    expect(trocaDaLetraDaTerapia('terapia/ X', 0)).toEqual({ de: 7, ate: 7, inserir: '(F)' })
   })
 })
