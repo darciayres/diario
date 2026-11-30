@@ -1,11 +1,14 @@
 // Faixa da semana da barra lateral (Figma: "carrosel calendário" com os dias "Data S").
 // Os 7 dias, de segunda a domingo. Embaixo de cada dia, um pontinho para cada humor do dia, na cor
 // do humor e na ordem do texto: até 3 e, se houver mais, um "+". Hoje tem o fundo verde.
+// Um dia com lembrete ganha a marca no canto (Figma: "Data S", lembrete=true).
 // Arrastando para o lado, vai para a semana de antes ou a de depois (animação do Figma: Smart
 // Animate, 0,4 s, ease-in-out). Tocar num dia abre esse dia, passado ou futuro.
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import iconeMais from '../assets/icones/add.svg'
 import { carregarDias } from '../armazenamento/dia.ts'
+import iconeMarcaDeLembrete from '../assets/icones/lembrete_marca.svg'
+import iconeMarcaDeLembreteFundo from '../assets/icones/lembrete_marca_fundo.svg'
 import { semanaDe, somarDias } from '../datas.ts'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import { parse } from '../parser/index.ts'
@@ -33,15 +36,23 @@ type Props = {
   aoAbrirDia: (data: string) => void
 }
 
-/** Os humores do texto de um dia, na ordem em que aparecem (dia futuro não tem humor). */
-function humoresDoTexto(texto: string, diaFuturo: boolean): number[] {
-  return parse(texto, { diaFuturo }).blocos.flatMap((bloco) => (bloco.humor !== null ? [bloco.humor] : []))
+/**
+ * O que a faixa mostra de um dia: os humores do texto, na ordem em que aparecem (dia futuro não
+ * tem humor), e se ele tem lembrete.
+ */
+function resumoDoTexto(texto: string, diaFuturo: boolean): { humores: number[]; lembrete: boolean } {
+  const dia = parse(texto, { diaFuturo })
+  return {
+    humores: dia.blocos.flatMap((bloco) => (bloco.humor !== null ? [bloco.humor] : [])),
+    lembrete: dia.lembretes.length > 0,
+  }
 }
 
 export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
   // A segunda-feira da semana à mostra.
   const [segunda, setSegunda] = useState(() => semanaDe(diaAberto)[0])
   const [humores, setHumores] = useState<Record<string, number[]>>({})
+  const [comLembrete, setComLembrete] = useState<Record<string, boolean>>({})
   // Arraste em andamento: quanto o dedo já andou, e se a faixa está deslizando sozinha até uma semana.
   const [deslocamento, setDeslocamento] = useState(0)
   const [deslizando, setDeslizando] = useState(false)
@@ -69,8 +80,14 @@ export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
       .then((textos) => {
         if (!ativo) return
         const porDia: Record<string, number[]> = {}
-        for (const [data, texto] of Object.entries(textos)) porDia[data] = humoresDoTexto(texto, data > hoje)
+        const lembretes: Record<string, boolean> = {}
+        for (const data of datas) {
+          const resumo = resumoDoTexto(textos[data] ?? '', data > hoje)
+          porDia[data] = resumo.humores
+          lembretes[data] = resumo.lembrete
+        }
         setHumores((antes) => ({ ...antes, ...porDia }))
+        setComLembrete((antes) => ({ ...antes, ...lembretes }))
       })
       .catch(() => {
         // Sem conseguir ler, a faixa continua funcionando, só sem os pontinhos.
@@ -128,12 +145,13 @@ export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
     const ehHoje = data === hoje
     const [, , dd] = data.split('-')
     const nomeDosHumores = lista.map((h) => NOMES_DO_HUMOR[h]).join(', ')
+    const lembrete = comLembrete[data] ?? false
     return (
       <button
         key={data}
         type="button"
         className={`faixa-da-semana__dia${ehHoje ? ' faixa-da-semana__dia--hoje' : ''}`}
-        aria-label={`${ehHoje ? 'Hoje, ' : ''}${NOMES_DA_SEMANA[indice]}, ${Number(dd)}${nomeDosHumores ? `: ${nomeDosHumores}` : ''}`}
+        aria-label={`${ehHoje ? 'Hoje, ' : ''}${NOMES_DA_SEMANA[indice]}, ${Number(dd)}${nomeDosHumores ? `: ${nomeDosHumores}` : ''}${lembrete ? ', com lembrete' : ''}`}
         aria-current={ehHoje ? 'date' : undefined}
         onClick={() => {
           if (!ignorarClique.current) aoAbrirDia(data)
@@ -150,6 +168,12 @@ export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
             </span>
           )}
         </span>
+        {lembrete && (
+          <span className="faixa-da-semana__lembrete" aria-hidden="true">
+            <img className="faixa-da-semana__lembrete-fundo" src={iconeMarcaDeLembreteFundo} alt="" />
+            <img className="faixa-da-semana__lembrete-frente" src={iconeMarcaDeLembrete} alt="" />
+          </span>
+        )}
       </button>
     )
   }

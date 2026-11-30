@@ -164,6 +164,14 @@ describe('faixa da semana', () => {
     expect(barra().getByRole('button', { name: 'quinta, 22' }).querySelectorAll('.faixa-da-semana__pontinho')).toHaveLength(0)
   })
 
+  it('um dia com lembrete ganha a marca no canto', async () => {
+    await salvarDia('2026-10-23', 'hora/11:00 lembrete/ Médico\n/lembrete')
+    await abrirBarra()
+    const sexta = await waitFor(() => barra().getByRole('button', { name: 'sexta, 23, com lembrete' }))
+    expect(sexta.querySelector('.faixa-da-semana__lembrete')).not.toBeNull()
+    expect(barra().getByRole('button', { name: 'quinta, 22' }).querySelector('.faixa-da-semana__lembrete')).toBeNull()
+  })
+
   it('tocar num dia passado ou futuro abre esse dia', async () => {
     await abrirBarra()
     fireEvent.click(barra().getByRole('button', { name: 'segunda, 19' }))

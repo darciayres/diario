@@ -60,6 +60,32 @@
   cursor: pointer;
 }
 
+/* A marca de lembrete no canto de cima, à direita (Figma: "Data S", lembrete=true). Ela sai um
+   pouco da célula e é cortada pela borda arredondada, como no desenho. */
+.faixa-da-semana__dia {
+  position: relative;
+  overflow: hidden;
+}
+
+.faixa-da-semana__lembrete-fundo,
+.faixa-da-semana__lembrete-frente {
+  position: absolute;
+}
+
+.faixa-da-semana__lembrete-fundo {
+  top: -3px;
+  left: 20px;
+  width: 15px;
+  height: 15px;
+}
+
+.faixa-da-semana__lembrete-frente {
+  top: -1px;
+  left: 23px;
+  width: 8.75px;
+  height: 11.25px;
+}
+
 .faixa-da-semana__dia--hoje {
   background: var(--comando-fundo-ativo);
 }
