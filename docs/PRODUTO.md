@@ -105,6 +105,11 @@ Regras gerais:
 - O `/terapia` fica sempre **sozinho, no começo de uma linha**. Sem ele, o tópico vai até a próxima linha em branco ou até o fim do texto.
 - Um `terapia/` novo, com outro tópico ainda aberto, fecha o anterior e abre outro.
 - O tópico pertence ao **momento** (bloco) da linha onde começa, com a hora e o humor dele.
+- **Hora e humor dentro do tópico:** quando a pessoa **digita** um `hora/` ou um `humor/` no texto de um tópico (na linha do `terapia/` ou nas de baixo, até o fechamento), o **editor** leva o comando para antes do `terapia/`, na linha dele, assim que o cursor sai da linha. Assim, todas as etiquetas ficam na mesma fileira. Ex.: `terapia(T)/ falar da minha alimentação hora/14:30 humor/3` vira `hora/14:30 humor/3 terapia(T)/ falar da minha alimentação`.
+  - Só comandos com valor válido são levados (`hora/14:30`, `humor/3`). Escritos errado, eles ficam onde estão.
+  - Se a linha do `terapia/` já tem um `hora/` (ou um `humor/`), o novo fica onde está, como texto.
+  - No dia de hoje, depois disso vale a regra do humor: um humor sem hora ganha a hora atual (`hora/15:10 humor/3 terapia(T)/ …`). Em dias futuros, o `humor/` não é levado (lá ele é erro).
+  - Como nas outras regras do editor, texto colado não é mexido.
 - `terapia/` sem a letra (num texto colado, por exemplo) vale como tópico aberto; como todo texto colado, o app não o troca.
 - **Na tela**, ao ler e ao escrever (como a hora e o humor): o `terapia/` vira a etiqueta "Tópico de terapia", na fileira da hora e do humor do momento; a letra vira um círculo ao lado dela, vazio para T e com check para F; e o `/terapia` vira uma linha que separa o tópico do texto seguinte. O texto de um tópico aberto fica na cor normal; o de um tópico concluído, na cor de texto secundário. O estado nunca depende só de cor: o círculo mostra se o tópico já foi falado.
 - **Tocar no círculo** marca o tópico como falado (T vira F) ou desmarca (F vira T), trocando a letra no texto. **Tocar na etiqueta** mostra o comando como texto, para editar, como nas etiquetas de hora e humor. O círculo tem área de toque de pelo menos 44 px, maior que o desenho.
