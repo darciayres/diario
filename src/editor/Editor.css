@@ -23,9 +23,12 @@
   padding-top: 12px;
 }
 
+/* Continua "em linha" (inline-flex) e ocupa a largura toda: assim o texto desce para a linha de
+   baixo sem que o marcador do cursor do CodeMirror, antes da fileira, crie uma linha vazia em cima. */
 .etiquetas--texto-abaixo {
-  display: flex;
+  width: 100%;
   margin-bottom: 12px;
+  vertical-align: top;
 }
 
 .etiqueta {
