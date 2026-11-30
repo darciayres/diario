@@ -187,7 +187,8 @@ export function Editor({ texto, aoMudar, modo, aoMudarModo, antesDoFoco, ehHoje 
           // terapia/ digitado vira terapia(T)/; dois Enters dentro de um tópico aberto o fecham.
           regrasDaTerapia(),
           // Em dias passados e futuros, o editor nunca insere a hora atual (veja o PRODUTO.md).
-          regrasDoHumor({ horaAtual: () => horaAgora(), hoje: dia.ehHoje }),
+          // hora/ e humor/ digitados dentro de um tópico de terapia vão para antes do terapia/.
+          regrasDoHumor({ horaAtual: () => horaAgora(), hoje: dia.ehHoje, diaFuturo: dia.diaFuturo }),
           // No modo ler, tocar no texto passa para o modo escrever, com o cursor onde a pessoa tocou.
           EditorView.domEventHandlers({
             click(evento, view) {

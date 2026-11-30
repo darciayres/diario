@@ -393,6 +393,16 @@ describe('Tela do dia (hoje)', () => {
       expect(textoDo(editor)).toBe('acordei cedo\nhora/09:30 humor/4\n')
     })
 
+    it('dentro de um tópico de terapia, hora/ e humor/ vão para antes do terapia/ quando o cursor sai da linha', async () => {
+      const editor = await abrirEscrevendo()
+      digitar(editor, 'terapia(T)/ falar da comida hora/14:30 humor/3')
+      await esperarArrumar()
+      expect(textoDo(editor)).toBe('terapia(T)/ falar da comida hora/14:30 humor/3') // ainda escrevendo nessa linha
+      digitar(editor, '\n')
+      await esperarArrumar()
+      expect(textoDo(editor)).toBe('hora/14:30 humor/3 terapia(T)/ falar da comida\n')
+    })
+
     it('num bloco com hora, vai para a linha do hora/', async () => {
       await salvarDia(HOJE, 'hora/08:00\nalmocei')
       render(<Hoje />)

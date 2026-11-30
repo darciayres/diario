@@ -1,10 +1,15 @@
-// Liga as regras do humor digitado ao editor: o editor guarda as linhas onde a pessoa
-// digitou um humor e, quando o cursor sai da linha (Enter, toque em outro lugar ou saída do app),
-// arruma o texto como manda o PRODUTO.md. Texto colado e o que os botões escrevem não entram aqui.
+// Liga ao editor as regras do humor digitado e as da hora e do humor digitados dentro de um tópico
+// de terapia: o editor guarda as linhas onde a pessoa digitou um desses comandos e, quando o cursor
+// sai da linha (Enter, toque em outro lugar ou saída do app), arruma o texto como manda o PRODUTO.md.
+// Texto colado e o que os botões escrevem não entram aqui.
 import { Annotation, type Extension, type Transaction } from '@codemirror/state'
 import { ViewPlugin, type EditorView, type ViewUpdate } from '@codemirror/view'
 import { comandosDaLinha } from '../parser/index.ts'
 import { arrumarHumorDigitado } from './arrumarHumor.ts'
+import { levarParaOTopico } from './levarParaOTopico.ts'
+
+// Um hora/ ou humor/ em qualquer lugar da linha (no texto de um tópico, ele vale mesmo no meio da frase).
+const COMANDO_EM_QUALQUER_LUGAR = /(hora|humor)\/[ \t]*\S*/gi
 
 /** Marca as mudanças feitas por estas regras, para não serem tratadas como digitação. */
 export const arrumadoPeloEditor = Annotation.define<boolean>()
@@ -21,9 +26,11 @@ type Opcoes = {
   horaAtual: () => string
   /** false em dias que não são hoje: aí o editor não mexe no humor digitado (veja o PRODUTO.md). */
   hoje: boolean
+  /** true num dia futuro: lá o humor/ é erro e não é levado para o tópico. */
+  diaFuturo?: boolean
 }
 
-export function regrasDoHumor({ horaAtual, hoje }: Opcoes): Extension {
+export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): Extension {
   return ViewPlugin.fromClass(
     class {
       view: EditorView
@@ -50,11 +57,14 @@ export function regrasDoHumor({ horaAtual, hoje }: Opcoes): Extension {
               if (de !== ate && doc.sliceString(de, ate).trim() === '') return
               for (let n = doc.lineAt(de).number; n <= doc.lineAt(ate).number; n++) {
                 const linha = doc.line(n)
-                // Só conta se a mudança encostou no próprio comando de humor.
-                const mexeuNoHumor = comandosDaLinha(linha.text).some(
-                  (c) => c.tipo === 'humor' && de <= linha.from + c.ate && ate >= linha.from + c.de,
+                // Só conta se a mudança encostou no próprio comando de humor (no começo da linha) ou
+                // num hora/ ou humor/ em qualquer lugar dela (para a regra do tópico de terapia).
+                const encostou = (c: { de: number; ate: number }) => de <= linha.from + c.ate && ate >= linha.from + c.de
+                const mexeuNoHumor = comandosDaLinha(linha.text).some((c) => c.tipo === 'humor' && encostou(c))
+                const mexeuNumComando = [...linha.text.matchAll(COMANDO_EM_QUALQUER_LUGAR)].some((m) =>
+                  encostou({ de: m.index, ate: m.index + m[0].length }),
                 )
-                if (mexeuNoHumor && !this.pendentes.includes(linha.from)) this.pendentes.push(linha.from)
+                if ((mexeuNoHumor || mexeuNumComando) && !this.pendentes.includes(linha.from)) this.pendentes.push(linha.from)
               }
             })
           }
@@ -76,7 +86,11 @@ export function regrasDoHumor({ horaAtual, hoje }: Opcoes): Extension {
           if (i === -1) return
           const [pos] = this.pendentes.splice(i, 1)
           const linha = doc.lineAt(pos)
-          const mudancas = arrumarHumorDigitado(doc.toString(), linha.number - 1, horaAtual(), hoje)
+          const texto = doc.toString()
+          // Primeiro a regra do tópico de terapia; se ela não se aplica, a do humor.
+          const mudancas =
+            levarParaOTopico(texto, linha.number - 1, { horaAtual: horaAtual(), hoje, diaFuturo }) ??
+            arrumarHumorDigitado(texto, linha.number - 1, horaAtual(), hoje)
           if (mudancas) {
             this.view.dispatch({
               changes: mudancas.map((m) => ({ from: m.de, to: m.ate, insert: m.inserir })),
