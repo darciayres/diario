@@ -147,3 +147,19 @@
 .editor .linha-terapia-concluida {
   color: var(--texto-secundario);
 }
+
+/* Dia futuro vazio: o "Escreva aqui..." e o texto sobre os lembretes ocupam várias linhas. A dica fica
+   solta por cima, para a linha (e o cursor nela) continuar com a altura de uma linha só. */
+.editor .cm-line:has(.dica-do-dia-futuro) {
+  position: relative;
+}
+
+.editor .cm-placeholder:has(.dica-do-dia-futuro) {
+  position: absolute;
+  top: 0;
+  /* Os 4 px são o recuo das linhas do editor. */
+  right: 4px;
+  left: 4px;
+  white-space: normal;
+  pointer-events: none;
+}

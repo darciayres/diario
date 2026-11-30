@@ -19,26 +19,6 @@
   font: var(--tipo-titulo-medio);
 }
 
-/* "ver calendário >": alinhado embaixo com o título; a área de toque vai além do texto (44 px). */
-.card-calendario__ver {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--acao-primaria);
-  font: var(--tipo-corpo-pequeno);
-  cursor: pointer;
-}
-
-.card-calendario__ver::after {
-  content: '';
-  position: absolute;
-  inset: -9px 0;
-}
-
 .card-calendario__corpo {
   display: flex;
   flex-direction: column;

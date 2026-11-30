@@ -2,12 +2,11 @@
 // variante Calendar). O mês, de segunda a domingo; cada dia com um pontinho por humor, na cor do
 // humor e na ordem do texto (até 3 e um "+" se houver mais), e a marca de lembrete no canto.
 // Hoje fica destacado. As setas trocam o mês e o ano; tocar num dia abre esse dia.
-// "ver calendário" aparece, mas ainda não faz nada (o calendário em tela cheia foi adiado).
+// "ver calendário" fica escondido enquanto não há a tela do calendário (o calendário em tela cheia foi adiado).
 import { useState } from 'react'
 import iconeMais from '../assets/icones/add.svg'
 import iconeVoltar from '../assets/icones/arrow_back_ios_24.svg'
 import iconeAvancar from '../assets/icones/arrow_forward_ios_24.svg'
-import iconeVerCalendario from '../assets/icones/arrow_forward_ios_14_primaria.svg'
 import iconeMarcaDeLembrete from '../assets/icones/lembrete_marca.svg'
 import { nomeDoMes, semanasDoMes } from '../datas.ts'
 import { NOMES_DO_HUMOR } from '../humor.ts'
@@ -73,11 +72,7 @@ export function CardCalendario({ hoje, resumos, aoAbrirDia }: Props) {
         <h2 id="card-calendario-titulo" className="card-calendario__titulo">
           Calendário
         </h2>
-        {/* O calendário em tela cheia foi adiado: o link aparece, mas ainda não faz nada. */}
-        <button type="button" className="card-calendario__ver" aria-disabled="true" onClick={() => {}}>
-          ver calendário
-          <img src={iconeVerCalendario} alt="" width={14} height={14} />
-        </button>
+        {/* "ver calendário" fica escondido enquanto não há a tela do calendário (tarefa 6.6, adiada). */}
       </div>
 
       <div className="card-calendario__corpo">

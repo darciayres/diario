@@ -81,6 +81,8 @@ export const TEXTO_SOBRE_LEMBRETES =
 
 function dicaDoDiaFuturo(): HTMLElement {
   const dica = document.createElement('span')
+  // Fica solta por cima (veja Editor.css): assim a linha, e o cursor nela, tem a altura de uma linha só.
+  dica.className = 'dica-do-dia-futuro'
   dica.append('Escreva aqui...', document.createElement('br'), document.createElement('br'), TEXTO_SOBRE_LEMBRETES)
   return dica
 }
