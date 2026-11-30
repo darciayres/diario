@@ -2,8 +2,9 @@
 // esquerdo e fecha pelo mesmo botão ou tocando fora dela. Animação do Figma (Smart Animate,
 // ease-out, 0,3 s): o painel aparece esmaecendo e o botão desliza até a borda dele.
 //
-// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (busca, Ver calendário e
-// Configurações) aparece, mas não faz nada. O botão de novo lembrete abre o pop-up "Novo lembrete".
+// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (busca e Configurações) aparece,
+// mas não faz nada. O botão de novo lembrete abre o pop-up "Novo lembrete", e "Ver calendário",
+// por enquanto, leva à Centralizadora.
 // O botão do topo leva à Centralizadora ("Central"); nela, ele vira "Diário" e volta ao dia
 // (Figma: variantes type=central e type=diário).
 // A faixa da semana fica em FaixaDaSemana, e a lista de dias em ListaDeDias.
@@ -90,7 +91,9 @@ export function BarraLateral({
             <div className="barra-lateral__calendario">
               <FaixaDaSemana hoje={hoje} diaAberto={diaAberto} visivel={aberta} aoAbrirDia={(data) => aoAbrirDia(data)} />
               <div className="barra-lateral__acoes">
-                <button type="button" className="barra-lateral__ver-calendario" {...semAcao}>
+                {/* Provisório: enquanto não há a tela do calendário (6.6, adiada), leva à Centralizadora,
+                    que tem o card Calendário. */}
+                <button type="button" className="barra-lateral__ver-calendario" onClick={aoAbrirCentral}>
                   Ver calendário
                 </button>
                 <button type="button" className="barra-lateral__novo-lembrete" aria-label="Novo lembrete" onClick={aoNovoLembrete}>

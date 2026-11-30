@@ -64,7 +64,7 @@ describe('barra lateral', () => {
 
   it('mostra o que está no Figma; o que o MVP ainda não prevê não faz nada', async () => {
     await abrirBarra()
-    for (const nome of ['Ver calendário', 'Configurações']) {
+    for (const nome of ['Configurações']) {
       const item = barra().getByRole('button', { name: nome })
       expect(item).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(item)
@@ -294,6 +294,14 @@ describe('Centralizadora (card Tópicos de terapia)', () => {
     fireEvent.click(barra().getByRole('button', { name: 'Central' }))
     return screen.findByRole('region', { name: 'Terapia' })
   }
+
+  it('"Ver calendário" da barra lateral também leva à Central (provisório, até a tela do calendário)', async () => {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Ver calendário' }))
+    expect(await screen.findByRole('region', { name: 'Calendário' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#central')
+    expect(barraEstaAberta()).toBe(false)
+  })
 
   it('abre pelo botão Central, e o botão vira Diário, que volta ao dia', async () => {
     await abrirCentral()
