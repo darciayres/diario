@@ -1,7 +1,7 @@
 // Regras do PRODUTO.md para a terapia que a pessoa DIGITA (texto colado nunca é mexido):
 // - ao digitar `terapia/`, o app escreve `terapia(T)/`;
 // - dois Enters seguidos (uma linha em branco) dentro de um tópico aberto fecham o tópico: o app
-//   escreve `/terapia` no começo dessa linha.
+//   escreve `/terapia` no começo dessa linha. Num lembrete aberto, o mesmo com `/lembrete`.
 import { EditorState, type Extension, type TransactionSpec } from '@codemirror/state'
 import { parse, terapiaDaLinha } from '../parser/index.ts'
 
@@ -29,9 +29,22 @@ export function ondeCompletarALetra(texto: string, cursor: number): number | nul
  * tópico aberto: a linha do cursor está vazia e o tópico de cima ainda não foi fechado.
  */
 export function enterFechaOTopico(texto: string, cursor: number): boolean {
+  return fechamentoDoEnter(texto, cursor) === '/terapia'
+}
+
+/**
+ * Função pura: o fechamento que um Enter com o cursor em `cursor` escreve, se for o segundo Enter
+ * seguido dentro de um tópico de terapia (`/terapia`) ou de um lembrete (`/lembrete`) abertos;
+ * senão, null. Regras das seções Terapia e Lembrete do PRODUTO.md.
+ */
+export function fechamentoDoEnter(texto: string, cursor: number): '/terapia' | '/lembrete' | null {
   const linha = linhaEm(texto, cursor)
-  if (linha.numero === 0 || texto.slice(linha.inicio, linha.fim).trim() !== '') return false
-  return parse(texto).topicos.some((t) => !t.fechado && t.linhaFinal === linha.numero - 1)
+  if (linha.numero === 0 || texto.slice(linha.inicio, linha.fim).trim() !== '') return null
+  const dia = parse(texto)
+  const acabouAgora = (t: { fechado: boolean; linhaFinal: number }) => !t.fechado && t.linhaFinal === linha.numero - 1
+  if (dia.topicos.some(acabouAgora)) return '/terapia'
+  if (dia.lembretes.some(acabouAgora)) return '/lembrete'
+  return null
 }
 
 /** Só o que a pessoa digita: texto colado, arrastado ou escrito por um botão fica como está. */
@@ -51,12 +64,13 @@ export function regrasDaTerapia(): Extension {
     if (trocas.length !== 1) return tr
     const { de, ate, fimNoNovo, texto } = trocas[0]
 
-    // Segundo Enter seguido dentro de um tópico aberto: a linha vazia vira o /terapia.
-    if (de === ate && /^\n\s*$/.test(texto) && enterFechaOTopico(tr.startState.doc.toString(), de)) {
+    // Segundo Enter seguido dentro de um tópico ou lembrete aberto: a linha vazia vira o fechamento.
+    const fecha = de === ate && /^\n\s*$/.test(texto) ? fechamentoDoEnter(tr.startState.doc.toString(), de) : null
+    if (fecha) {
       const linha = tr.startState.doc.lineAt(de)
       const fechamento: TransactionSpec = {
-        changes: { from: linha.from, to: linha.to, insert: '/terapia\n' },
-        selection: { anchor: linha.from + '/terapia\n'.length },
+        changes: { from: linha.from, to: linha.to, insert: `${fecha}\n` },
+        selection: { anchor: linha.from + fecha.length + 1 },
         scrollIntoView: true,
         userEvent: 'input.terapia',
       }

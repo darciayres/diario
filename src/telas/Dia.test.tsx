@@ -237,11 +237,30 @@ describe('Tela do dia (hoje)', () => {
     expect(textoDo(editor)).toBe('não pode sumir')
   })
 
-  it('a barra de comandos mostra os botões de hora, humor e terapia, nessa ordem', async () => {
+  it('a barra de comandos mostra os botões de hora, humor, terapia e lembrete, nessa ordem', async () => {
     await abrirEscrevendo()
     const barra = screen.getByRole('toolbar', { name: 'Comandos' })
     expect(within(barra).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Inserir a hora atual',
+      'Escolher o humor',
+      'Escrever um tópico de terapia',
+      'Escrever um lembrete',
+    ])
+  })
+
+  it('o botão de lembrete escreve lembrete/ onde está o cursor, com a dica de uso', async () => {
+    const editor = await abrirEscrevendo()
+    fireEvent.click(screen.getByRole('button', { name: 'Escrever um lembrete' }))
+    expect(textoDo(editor)).toBe('lembrete/')
+    expect(document.querySelector('.dica-de-uso')?.textContent).toBe(' o que lembrar')
+  })
+
+  it('num dia passado, a barra tem humor e terapia, sem hora e sem lembrete', async () => {
+    render(<Dia data="2026-10-19" hoje={HOJE} />)
+    await acharEditor()
+    fireEvent.click(screen.getByRole('button', { name: 'Escrever' }))
+    const barra = screen.getByRole('toolbar', { name: 'Comandos' })
+    expect(within(barra).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Escolher o humor',
       'Escrever um tópico de terapia',
     ])
@@ -391,6 +410,19 @@ describe('Tela do dia (hoje)', () => {
       digitar(editor, '\n')
       await esperarArrumar()
       expect(textoDo(editor)).toBe('acordei cedo\nhora/09:30 humor/4\n')
+    })
+
+    it('um lembrete fechado com dois Enters vai para o topo do texto quando o cursor sai dele', async () => {
+      const editor = await abrirEscrevendo()
+      digitar(editor, 'Acordei.\nlembrete/ Médico')
+      digitar(editor, '\n')
+      await esperarArrumar()
+      expect(textoDo(editor)).toBe('Acordei.\nlembrete/ Médico\n') // ainda dentro do lembrete
+      digitar(editor, '\n')
+      await esperarArrumar()
+      expect(textoDo(editor)).toBe('lembrete/ Médico\n/lembrete\nAcordei.\n')
+      const vista = vistaDe(editor)
+      expect(vista.state.selection.main.head).toBe(vista.state.doc.length) // o cursor continua no fim
     })
 
     it('dentro de um tópico de terapia, hora/ e humor/ vão para antes do terapia/ quando o cursor sai da linha', async () => {

@@ -113,10 +113,18 @@ export function escreverSoHumor(texto: string, cursor: number, humor: number): E
  * linha nova a partir do cursor. O cursor fica logo depois do comando, onde aparece a dica de uso.
  */
 export function escreverTerapia(texto: string, cursor: number): Edicao {
+  return escreverComando(texto, cursor, 'terapia(T)/')
+}
+
+/** Botão de lembrete: escreve `lembrete/` onde está o cursor, com as mesmas regras do botão de terapia. */
+export function escreverLembrete(texto: string, cursor: number): Edicao {
+  return escreverComando(texto, cursor, 'lembrete/')
+}
+
+function escreverComando(texto: string, cursor: number, comando: string): Edicao {
   const linha = linhaDoCursor(texto, cursor)
   const antes = texto.slice(linha.inicio, cursor)
   const depois = texto.slice(cursor, linha.fim)
-  const comando = 'terapia(T)/'
 
   const mesmaLinha = soComandos(antes)
   const prefixo = !mesmaLinha ? '\n' : antes !== '' && !/\s$/.test(antes) ? ' ' : ''

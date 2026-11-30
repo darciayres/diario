@@ -357,3 +357,69 @@ describe('parse: terapia/ junto da hora e do humor, em qualquer ordem', () => {
     expect(dia.topicos[0]).toMatchObject({ aberto: true, texto: 'terapia(F)/ Assunto' })
   })
 })
+
+describe('parse: lembrete (regras do PRODUTO.md)', () => {
+  it('lembrete/ com o texto até o /lembrete; vale em qualquer dia', () => {
+    const texto = 'lembrete/ Médico\nlevar os exames\n/lembrete\nDepois.'
+    for (const diaFuturo of [false, true]) {
+      const dia = parse(texto, { diaFuturo })
+      expect(dia.lembretes).toEqual([
+        {
+          texto: 'Médico\nlevar os exames',
+          hora: null,
+          linhaInicial: 0,
+          linhaFinal: 2,
+          fechado: true,
+          colunas: { de: 0, ate: 9 },
+          colunasHora: null,
+        },
+      ])
+    }
+  })
+
+  it('sem /lembrete, vai até a linha em branco, até um lembrete/ ou terapia/ novo, ou até o fim', () => {
+    expect(parse('lembrete/ A\nmais\n\nDepois.').lembretes[0]).toMatchObject({ texto: 'A\nmais', linhaFinal: 1, fechado: false })
+    expect(parse('lembrete/ A\nlembrete/ B').lembretes.map((l) => l.texto)).toEqual(['A', 'B'])
+    const comTerapia = parse('lembrete/ A\nterapia(T)/ Prazos')
+    expect(comTerapia.lembretes[0]).toMatchObject({ texto: 'A', linhaFinal: 0 })
+    expect(comTerapia.topicos[0]).toMatchObject({ texto: 'Prazos' })
+    expect(parse('lembrete/ A\nmais').lembretes[0]).toMatchObject({ texto: 'A\nmais', linhaFinal: 1 })
+  })
+
+  it('o hora/ da linha do lembrete/ é a hora do lembrete e não abre um momento', () => {
+    const dia = parse('Manhã.\nhora/11:00 lembrete/ Médico\n/lembrete')
+    expect(dia.lembretes[0]).toMatchObject({ hora: '11:00', texto: 'Médico', colunasHora: { de: 0, ate: 10 } })
+    expect(dia.blocos).toHaveLength(1)
+    expect(parse('lembrete/ hora/9:05 Médico').lembretes[0]).toMatchObject({ hora: '09:05', texto: 'Médico' })
+  })
+
+  it('hora/ escrito errado na linha do lembrete ganha o aviso de sempre', () => {
+    const dia = parse('hora/25:00 lembrete/ Médico')
+    expect(dia.lembretes[0].hora).toBeNull()
+    expect(dia.avisos.map((a) => a.tipo)).toEqual(['hora-invalida'])
+  })
+
+  it('dentro do lembrete, hora/ e humor/ no começo das linhas não abrem momento nem contam como humor', () => {
+    const dia = parse('lembrete/ Médico\nhora/14:00 humor/3\n/lembrete\nhora/15:00 humor/4')
+    expect(dia.blocos.map((b) => [b.hora, b.humor])).toEqual([
+      [null, null],
+      ['15:00', 4],
+    ])
+    expect(dia.lembretes[0].texto).toBe('Médico\nhora/14:00 humor/3')
+  })
+
+  it('o humor/ na linha do lembrete/ não conta como humor', () => {
+    expect(parse('humor/3 lembrete/ Médico').blocos[0].humor).toBeNull()
+  })
+
+  it('um lembrete/ termina o tópico de terapia aberto', () => {
+    const dia = parse('terapia(T)/ Prazos\nlembrete/ Médico')
+    expect(dia.topicos[0]).toMatchObject({ texto: 'Prazos', linhaFinal: 0, fechado: false })
+    expect(dia.lembretes[0]).toMatchObject({ texto: 'Médico', linhaInicial: 1 })
+  })
+
+  it('no meio de uma frase, lembrete/ é texto comum; maiúscula vale', () => {
+    expect(parse('preciso de um lembrete/ aqui').lembretes).toEqual([])
+    expect(parse('Lembrete/ Médico').lembretes).toHaveLength(1)
+  })
+})

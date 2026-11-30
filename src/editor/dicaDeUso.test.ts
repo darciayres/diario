@@ -40,6 +40,14 @@ describe('dica de uso dos comandos ainda vazios (regra do PRODUTO.md)', () => {
   })
 })
 
+describe('dica de uso do lembrete/', () => {
+  it('com o cursor logo depois de um lembrete/ ainda sem texto: o que lembrar (também num dia futuro)', () => {
+    expect(dica('lembrete/|')).toBe(' o que lembrar')
+    expect(dica('hora/11:00 lembrete/|', true)).toBe(' o que lembrar')
+    expect(dica('lembrete/ Médico|')).toBeNull()
+  })
+})
+
 describe('dica de uso do terapia/', () => {
   it('com o cursor logo depois de um terapia(T)/ ainda sem texto: o assunto para a terapia', () => {
     expect(dica('terapia(T)/|')).toBe(' o assunto para a terapia')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { enterFechaOTopico, ondeCompletarALetra } from './regrasDaTerapia.ts'
+import { enterFechaOTopico, fechamentoDoEnter, ondeCompletarALetra } from './regrasDaTerapia.ts'
 
 /** Lê um texto com | marcando o cursor. */
 const ler = (marcado: string) => [marcado.replace('|', ''), marcado.indexOf('|')] as const
@@ -26,5 +26,13 @@ describe('dois Enters seguidos fecham o tópico', () => {
     expect(enterFechaOTopico(...ler('terapia(T)/ Prazos\nNota.|'))).toBe(false)
     expect(enterFechaOTopico(...ler('Acordei.\n|'))).toBe(false)
     expect(enterFechaOTopico(...ler('terapia(T)/ Prazos\n/terapia\n|'))).toBe(false)
+  })
+})
+
+describe('dois Enters dentro de um lembrete aberto', () => {
+  it('a linha vazia vira o /lembrete', () => {
+    expect(fechamentoDoEnter('lembrete/ Médico\nlevar exames\n', 30)).toBe('/lembrete')
+    expect(fechamentoDoEnter('terapia(T)/ Prazos\n', 19)).toBe('/terapia')
+    expect(fechamentoDoEnter('lembrete/ Médico\n/lembrete\n', 27)).toBeNull()
   })
 })

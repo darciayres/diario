@@ -85,7 +85,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 5.5 Pop-up "Tópico de terapia", aberto pelo card da Centralizadora: ao salvar, escreve o momento no texto de hoje, no formato do `PRODUTO.md`.
 
 ### Fase 6 — Calendário e lembretes
-- [ ] 6.1 Parser de `lembrete/`, com testes: o fechamento `/lembrete`, a hora do lembrete e o humor como texto dentro dele. No editor: dois Enters fecham o lembrete, o `hora/` digitado dentro vai para antes do `lembrete/` e o lembrete vai para o topo do texto. Botão de lembrete na barra (hoje e em dias futuros; nos futuros, só ele), que só escreve `lembrete/` onde está o cursor, e dica de uso do `lembrete/` vazio.
+- [x] 6.1 Parser de `lembrete/`, com testes: o fechamento `/lembrete`, a hora do lembrete e o humor como texto dentro dele. No editor: dois Enters fecham o lembrete, o `hora/` digitado dentro vai para antes do `lembrete/` e o lembrete vai para o topo do texto. Botão de lembrete na barra (hoje e em dias futuros; nos futuros, só ele), que só escreve `lembrete/` onde está o cursor, e dica de uso do `lembrete/` vazio.
 - [ ] 6.2 Dia futuro vazio: abaixo do "Escreva aqui...", o texto sobre os lembretes, no mesmo estilo.
 - [ ] 6.3 Na tela, ao ler e ao escrever: etiqueta "lembrete" com a hora do lembrete na fileira e a linha no lugar do `/lembrete`.
 - [ ] 6.4 Marca de lembrete na faixa da semana.

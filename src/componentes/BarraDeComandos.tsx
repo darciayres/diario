@@ -1,11 +1,12 @@
 // Barra de comandos do Escritor ("command bar" no Figma), fixa logo acima do teclado.
-// No MVP ficam os botões de hora, de humor e de terapia; sentimento e apelido ficam escondidos,
-// e o de lembrete entra na fase 6.
+// No MVP ficam os botões de hora, de humor, de terapia e de lembrete; sentimento e apelido ficam
+// escondidos. Quais aparecem depende do dia (veja "Dias que não são hoje" no PRODUTO.md).
 import { useState, type CSSProperties } from 'react'
 import iconeRecolher from '../assets/icones/chevron_right.svg'
 import iconeHora from '../assets/icones/alarm.svg'
 import iconeHumor from '../assets/icones/sentiment_satisfied_alt.svg'
 import iconeTerapia from '../assets/icones/supervised_user_circle.svg'
+import iconeLembrete from '../assets/icones/bookmark_add.svg'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import './BarraDeComandos.css'
 import { naoTirarFoco } from './naoTirarFoco.ts'
@@ -17,6 +18,10 @@ type Props = {
   mostrarHora?: boolean
   /** false em dias futuros: o botão de humor some (ninguém registra humor num dia que não chegou). Padrão: true. */
   mostrarHumor?: boolean
+  /** false em dias futuros: lá, a barra só tem o lembrete. Padrão: true. */
+  mostrarTerapia?: boolean
+  /** false em dias passados: o lembrete é para hoje ou para um dia que vai chegar. Padrão: true. */
+  mostrarLembrete?: boolean
   /** Quanto da parte de baixo da tela o teclado cobre, em pixels: a barra fica logo acima dele. */
   espacoDoTeclado: number
   /** true quando o teclado começou a descer: a barra desce junto e some atrás dele. */
@@ -24,6 +29,7 @@ type Props = {
   aoInserirHora: () => void
   aoEscolherHumor: (humor: number) => void
   aoEscreverTerapia: () => void
+  aoEscreverLembrete?: () => void
   /** Devolve o foco ao texto depois de um toque (garantia extra para o teclado não descer). */
   aoTocar?: () => void
 }
@@ -43,11 +49,14 @@ export function BarraDeComandos({
   tecladoAberto,
   mostrarHora = true,
   mostrarHumor = true,
+  mostrarTerapia = true,
+  mostrarLembrete = true,
   espacoDoTeclado,
   saindo = false,
   aoInserirHora,
   aoEscolherHumor,
   aoEscreverTerapia,
+  aoEscreverLembrete,
   aoTocar,
 }: Props) {
   const [humorAberto, setHumorAberto] = useState(false)
@@ -130,18 +139,35 @@ export function BarraDeComandos({
             </button>
           )}
           {/* Figma: "falar na terapia", depois da hora e do humor. */}
-          <button
-            type="button"
-            className="barra-comandos__botao"
-            aria-label="Escrever um tópico de terapia"
-            {...naoTirarFoco}
-            onClick={() => {
-              setHumorAberto(false)
-              aoEscreverTerapia()
-            }}
-          >
-            <img src={iconeTerapia} alt="" width={24} height={24} />
-          </button>
+          {mostrarTerapia && (
+            <button
+              type="button"
+              className="barra-comandos__botao"
+              aria-label="Escrever um tópico de terapia"
+              {...naoTirarFoco}
+              onClick={() => {
+                setHumorAberto(false)
+                aoEscreverTerapia()
+              }}
+            >
+              <img src={iconeTerapia} alt="" width={24} height={24} />
+            </button>
+          )}
+          {/* Figma: "lembrete" (ícone bookmark_add). */}
+          {mostrarLembrete && (
+            <button
+              type="button"
+              className="barra-comandos__botao"
+              aria-label="Escrever um lembrete"
+              {...naoTirarFoco}
+              onClick={() => {
+                setHumorAberto(false)
+                aoEscreverLembrete?.()
+              }}
+            >
+              <img src={iconeLembrete} alt="" width={24} height={24} />
+            </button>
+          )}
         </div>
         <button
           type="button"

@@ -182,10 +182,10 @@ describe('faixa da semana', () => {
     await acharEditor()
     fireEvent.click(screen.getByRole('button', { name: 'Escrever' }))
     expect(document.querySelector('.etiqueta')).toBeNull()
-    // Num dia futuro, a barra de comandos só tem o botão de terapia.
+    // Num dia futuro, a barra de comandos só tem o botão de lembrete.
     const barraDeComandos = screen.getByRole('toolbar', { name: 'Comandos' })
     expect(within(barraDeComandos).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Escrever um tópico de terapia',
+      'Escrever um lembrete',
     ])
   })
 

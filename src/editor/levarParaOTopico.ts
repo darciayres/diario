@@ -21,15 +21,18 @@ type Opcoes = {
 
 /**
  * Se a linha `linha` (a partir de 0) está no texto de um tópico de terapia e tem um hora/ ou humor/
- * com valor válido, leva esses comandos para antes do terapia/. Devolve null quando não há nada a fazer.
+ * com valor válido, leva esses comandos para antes do terapia/. No texto de um lembrete, faz o mesmo
+ * só com o hora/ (a hora do lembrete; lá, o humor/ fica como texto). Devolve null quando não há nada a fazer.
  */
 export function levarParaOTopico(texto: string, linha: number, { horaAtual, hoje, diaFuturo }: Opcoes): Mudanca[] | null {
   const linhas = texto.split('\n')
   if (linha < 0 || linha >= linhas.length) return null
-  const topico = parse(texto, { diaFuturo }).topicos.find(
-    (t) => t.linhaInicial <= linha && linha <= (t.fechado ? t.linhaFinal - 1 : t.linhaFinal),
-  )
+  const dia = parse(texto, { diaFuturo })
+  const contem = (t: { linhaInicial: number; linhaFinal: number; fechado: boolean }) =>
+    t.linhaInicial <= linha && linha <= (t.fechado ? t.linhaFinal - 1 : t.linhaFinal)
+  const topico = dia.topicos.find(contem) ?? dia.lembretes.find(contem)
   if (!topico) return null
+  const ehLembrete = !('aberto' in topico)
 
   const conteudo = linhas[linha]
   // Na linha do terapia/, o texto do tópico começa depois dos comandos; nas de baixo, a linha toda é texto.
@@ -41,7 +44,7 @@ export function levarParaOTopico(texto: string, linha: number, { horaAtual, hoje
   for (const achado of conteudo.slice(desde).matchAll(COMANDO_NO_TEXTO)) {
     const tipo = achado[2].toLowerCase() as 'hora' | 'humor'
     const valor = achado[3]
-    const valido = tipo === 'hora' ? HORARIO.test(valor) : !diaFuturo && /^[1-5]$/.test(valor)
+    const valido = tipo === 'hora' ? HORARIO.test(valor) : !ehLembrete && !diaFuturo && /^[1-5]$/.test(valor)
     if (!valido || jaTem.has(tipo)) continue
     jaTem.add(tipo)
     const de = desde + achado.index + achado[1].length
@@ -74,7 +77,7 @@ export function levarParaOTopico(texto: string, linha: number, { horaAtual, hoje
   let novoTexto = novas.join('\n')
 
   // No dia de hoje, depois disso vale a regra do humor (ex.: um humor sem hora ganha a hora atual).
-  if (levados.some((c) => c.tipo === 'humor')) {
+  if (!ehLembrete && levados.some((c) => c.tipo === 'humor')) {
     const doHumor = arrumarHumorDigitado(novoTexto, topico.linhaInicial, horaAtual, hoje)
     if (doHumor) novoTexto = aplicarMudancas(novoTexto, doHumor)
   }

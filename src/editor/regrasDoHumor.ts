@@ -7,6 +7,7 @@ import { ViewPlugin, type EditorView, type ViewUpdate } from '@codemirror/view'
 import { comandosDaLinha } from '../parser/index.ts'
 import { arrumarHumorDigitado } from './arrumarHumor.ts'
 import { levarParaOTopico } from './levarParaOTopico.ts'
+import { lembreteDaLinhaDoTexto, levarLembreteParaOTopo } from './regrasDoLembrete.ts'
 
 // Um hora/ ou humor/ em qualquer lugar da linha (no texto de um tópico, ele vale mesmo no meio da frase).
 const COMANDO_EM_QUALQUER_LUGAR = /(hora|humor)\/[ \t]*\S*/gi
@@ -36,6 +37,8 @@ export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): E
       view: EditorView
       // Início das linhas onde a pessoa digitou um humor e que ainda não foram arrumadas.
       pendentes: number[] = []
+      // Posições dentro de lembretes onde a pessoa digitou: o lembrete vai para o topo quando o cursor sai dele.
+      lembretesPendentes: number[] = []
       aoEsconder = () => {
         // Saindo do app: arruma na hora, antes de o texto ser salvo.
         if (document.visibilityState === 'hidden') this.arrumar(true)
@@ -49,9 +52,12 @@ export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): E
       update(u: ViewUpdate) {
         if (u.docChanged) {
           this.pendentes = this.pendentes.map((p) => u.changes.mapPos(p))
+          this.lembretesPendentes = this.lembretesPendentes.map((p) => u.changes.mapPos(p))
           if (u.transactions.some(foiDigitado)) {
             u.changes.iterChangedRanges((_deA, _ateA, de, ate) => {
               const doc = u.state.doc
+              // Digitou dentro de um lembrete (um Enter também conta): ele vai para o topo depois.
+              if (lembreteDaLinhaDoTexto(doc.toString(), doc.lineAt(de).number - 1)) this.lembretesPendentes.push(de)
               // Um Enter sozinho não conta como "escrever o humor" (senão um humor colado
               // seria mexido só porque a pessoa apertou Enter depois dele).
               if (de !== ate && doc.sliceString(de, ate).trim() === '') return
@@ -69,7 +75,8 @@ export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): E
             })
           }
         }
-        if (this.pendentes.length && (u.selectionSet || u.focusChanged || u.docChanged)) {
+        const temPendentes = this.pendentes.length || this.lembretesPendentes.length
+        if (temPendentes && (u.selectionSet || u.focusChanged || u.docChanged)) {
           // Não dá para mudar o texto no meio de uma atualização; arruma logo em seguida.
           queueMicrotask(() => this.arrumar(false))
         }
@@ -83,7 +90,7 @@ export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): E
           this.pendentes = this.pendentes.filter((p) => p <= doc.length)
           const linhaDoCursor = !todas && this.view.hasFocus ? doc.lineAt(state.selection.main.head).number : -1
           const i = this.pendentes.findIndex((p) => doc.lineAt(p).number !== linhaDoCursor)
-          if (i === -1) return
+          if (i === -1) break
           const [pos] = this.pendentes.splice(i, 1)
           const linha = doc.lineAt(pos)
           const texto = doc.toString()
@@ -91,14 +98,47 @@ export function regrasDoHumor({ horaAtual, hoje, diaFuturo = false }: Opcoes): E
           const mudancas =
             levarParaOTopico(texto, linha.number - 1, { horaAtual: horaAtual(), hoje, diaFuturo }) ??
             arrumarHumorDigitado(texto, linha.number - 1, horaAtual(), hoje)
-          if (mudancas) {
-            this.view.dispatch({
-              changes: mudancas.map((m) => ({ from: m.de, to: m.ate, insert: m.inserir })),
-              annotations: arrumadoPeloEditor.of(true),
-              userEvent: 'input.arrumar',
-            })
-          }
+          if (mudancas) this.aplicar(mudancas)
         }
+        this.arrumarLembretes(todas)
+      }
+
+      /** Leva para o topo os lembretes em que a pessoa digitou e que o cursor já deixou. */
+      arrumarLembretes(todas: boolean) {
+        for (let voltas = 0; voltas < 50 && this.lembretesPendentes.length; voltas++) {
+          const { state } = this.view
+          const doc = state.doc
+          const texto = doc.toString()
+          const linhaDoCursor = !todas && this.view.hasFocus ? doc.lineAt(state.selection.main.head).number - 1 : -1
+          const pos = Math.min(this.lembretesPendentes.shift()!, doc.length)
+          const lembrete = lembreteDaLinhaDoTexto(texto, doc.lineAt(pos).number - 1)
+          if (!lembrete) continue
+          // O cursor ainda está no lembrete: espera ele sair. A linha vazia logo abaixo de um lembrete
+          // aberto também conta (é a do primeiro Enter: a pessoa pode continuar escrevendo nele).
+          const naLinhaVaziaDeBaixo =
+            !lembrete.fechado &&
+            linhaDoCursor === lembrete.linhaFinal + 1 &&
+            doc.line(linhaDoCursor + 1).text.trim() === ''
+          if ((linhaDoCursor >= lembrete.linhaInicial && linhaDoCursor <= lembrete.linhaFinal) || naLinhaVaziaDeBaixo) {
+            this.lembretesPendentes = [...new Set([pos, ...this.lembretesPendentes])]
+            return
+          }
+          // Outras posições do mesmo lembrete não precisam de outra volta.
+          this.lembretesPendentes = this.lembretesPendentes.filter((p) => {
+            const n = doc.lineAt(Math.min(p, doc.length)).number - 1
+            return n < lembrete.linhaInicial || n > lembrete.linhaFinal
+          })
+          const mudancas = levarLembreteParaOTopo(texto, lembrete.linhaInicial)
+          if (mudancas) this.aplicar(mudancas)
+        }
+      }
+
+      aplicar(mudancas: { de: number; ate: number; inserir: string }[]) {
+        this.view.dispatch({
+          changes: mudancas.map((m) => ({ from: m.de, to: m.ate, insert: m.inserir })),
+          annotations: arrumadoPeloEditor.of(true),
+          userEvent: 'input.arrumar',
+        })
       }
 
       destroy() {

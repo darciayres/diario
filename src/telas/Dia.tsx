@@ -14,7 +14,7 @@ import { BarraDeComandos } from '../componentes/BarraDeComandos.tsx'
 import { TituloDia } from '../componentes/TituloDia.tsx'
 import { useAlturaSemTeclado, useEspacoDoTeclado } from '../componentes/useEspacoDoTeclado.ts'
 import { horaAgora } from '../datas.ts'
-import { escreverHumor, escreverSoHumor, escreverTerapia, inserirHora } from '../editor/comandos.ts'
+import { escreverHumor, escreverLembrete, escreverSoHumor, escreverTerapia, inserirHora } from '../editor/comandos.ts'
 import { Editor, type ControleDoEditor, type FaixaVisivel } from '../editor/Editor.tsx'
 import { MARGEM_DO_CURSOR_EM_CIMA, MARGEM_DO_CURSOR_EMBAIXO } from '../editor/margens.ts'
 import { useTextoDoDia } from '../editor/useTextoDoDia.ts'
@@ -275,14 +275,17 @@ export function Dia({ data, hoje, irParaHora }: Props) {
         {fase === 'pronto' && <AlternarModo modo={modo} aoEscolher={escolherModo} />}
       </header>
 
-      {/* Hoje: hora, humor e terapia. Em dias passados, sem o botão de hora; em dias futuros, só o de
-          terapia (veja "Dias que não são hoje" no PRODUTO.md). */}
+      {/* Hoje: hora, humor, terapia e lembrete. Em dias passados, humor e terapia; em dias futuros, só
+          o de lembrete (veja "Dias que não são hoje" no PRODUTO.md). */}
       {fase === 'pronto' && mostrarBarra && (
         <BarraDeComandos
           tecladoAberto={tecladoAberto}
           mostrarHora={ehHoje}
           mostrarHumor={!diaFuturo}
+          mostrarTerapia={!diaFuturo}
+          mostrarLembrete={ehHoje || diaFuturo}
           aoEscreverTerapia={() => editor.current?.editar((t, cursor) => escreverTerapia(t, cursor))}
+          aoEscreverLembrete={() => editor.current?.editar((t, cursor) => escreverLembrete(t, cursor))}
           espacoDoTeclado={espacoDoTeclado}
           saindo={barraSaindo}
           aoInserirHora={() => editor.current?.editar((t, cursor) => inserirHora(t, cursor, horaAgora()))}

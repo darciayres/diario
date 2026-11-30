@@ -1,16 +1,17 @@
 // Dica de uso dos comandos ainda vazios (regra do PRODUTO.md): no modo escrever, com o cursor logo
 // depois de um comando sem valor, o app mostra, na cor do "Escreva aqui...", como usar o comando.
 // A dica não entra no texto e some assim que a pessoa escreve.
-// Por enquanto, hora/, humor/ e terapia(T)/; lembrete/ ganha a dica na tarefa 6.1.
+// Vale para hora/, humor/, terapia(T)/ e lembrete/.
 import { type Extension } from '@codemirror/state'
 import { Decoration, EditorView, WidgetType } from '@codemirror/view'
-import { comandosDaLinha, terapiaDaLinha } from '../parser/index.ts'
+import { comandosDaLinha, lembreteDaLinha, terapiaDaLinha } from '../parser/index.ts'
 import { diaFuturo as ehDiaFuturo, modoLeitura } from './modo.ts'
 
 const DICAS = {
   hora: 'a hora, como 14:30',
   humor: 'seu humor de 1 a 5',
   terapia: 'o assunto para a terapia',
+  lembrete: 'o que lembrar',
 } as const
 
 /**
@@ -25,6 +26,10 @@ export function dicaNoCursor(texto: string, cursor: number, diaFuturo = false): 
   const terapia = terapiaDaLinha(linha)
   if (terapia && terapia.resto === '' && inicio + terapia.ate === cursor) {
     return { pos: cursor, texto: ' ' + DICAS.terapia }
+  }
+  const lembrete = lembreteDaLinha(linha)
+  if (lembrete && lembrete.resto === '' && inicio + lembrete.ate === cursor) {
+    return { pos: cursor, texto: ' ' + DICAS.lembrete }
   }
   const comando = comandosDaLinha(linha).find((c) => c.valor === '' && inicio + c.ate === cursor)
   if (!comando) return null
