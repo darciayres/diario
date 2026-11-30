@@ -38,7 +38,7 @@ Cada dia é **um documento de texto livre**. Humor, hora, lembrete e assuntos pa
 | `hora/` | `hora/14:32` | Abre um novo momento do dia (bloco) com horário. O botão insere a hora atual | Sim |
 | `humor/N` | `humor/4` | Registra como a pessoa se sente no momento, de 1 a 5 | Sim |
 | `terapia/` | `terapia(T)/ falar sobre prazos` | Registra um assunto para levar à terapia; fecha com `/terapia` sozinho numa linha | Sim |
-| `lembrete/` | `lembrete/ ligar pro dentista` | Escrito num dia futuro, aparece em destaque quando o dia chega | Sim |
+| `lembrete/` | `lembrete/ ligar pro dentista` | Um recado para o dia: fica no topo da página e marca o dia no calendário; fecha com `/lembrete` sozinho numa linha | Sim |
 | `sentimento/` | `sentimento/an1` | Sentimento por sigla e intensidade de 1 a 3 | Não (lista de siglas em aberto) |
 | `apelido/` | `apelido/ o dia do campeonato` | Dá um nome ao dia inteiro | Não |
 
@@ -95,7 +95,7 @@ Regras gerais:
 - **Hora:** o botão de hora escreve a hora de agora, o que só faz sentido no dia de hoje. Por isso, em dias passados e futuros, o botão de hora não aparece na barra de comandos, e o app nunca completa um `hora/` vazio com a hora atual. O comando `hora/` digitado vale em qualquer dia: a pessoa pode escrever `hora/09:15` para contar algo que aconteceu, ou vai acontecer, nessa hora.
 - **Humor em dias futuros:** `humor/` é sempre um erro, porque ninguém registra como se sente num dia que ainda não chegou. O comando ganha o mesmo aviso dos comandos escritos errado e não conta como humor. O botão de humor não aparece na barra de comandos.
 - **Humor em dias passados:** vale com ou sem hora (veja "Humor"). O botão de humor aparece na barra de comandos e escreve só `humor/N`, sem hora.
-- **Barra de comandos:** em dias passados, ela aparece com o botão de humor. Em dias futuros, enquanto não houver nenhum botão para mostrar (no MVP, até chegarem os de terapia e de lembrete), ela não aparece.
+- **Barra de comandos:** hoje, ela tem hora, humor, terapia e lembrete. Em dias passados, humor e terapia. Em dias futuros, só lembrete.
 
 ### Terapia
 
@@ -130,16 +130,22 @@ Regras gerais:
 
 ### Lembrete
 
-- Escrito num dia futuro, com `lembrete/ texto`.
-- Quando o dia chega, o lembrete aparece **em destaque no topo de Hoje**.
-- Na leitura, aparece sem o comando à mostra.
-- **Pelo pop-up "Novo lembrete"** (título, data, hora opcional e nota), aberto pela Centralizadora ou pelo botão de lembrete da barra lateral, ao salvar, o app acrescenta ao fim do texto do dia escolhido *(formato proposto, a confirmar com o grupo)*:
+- O lembrete é um texto marcado como lembrete. Vale em **qualquer dia**: fica **no topo da página** do dia e marca o dia no calendário e na faixa da semana.
+- Funciona como o tópico de terapia: o lembrete é todo o texto depois de `lembrete/`, até o fechamento. Dois Enters seguidos fazem o app escrever `/lembrete` no começo da linha em branco. O `/lembrete` fica sempre sozinho, no começo de uma linha. Sem ele, o lembrete vai até a próxima linha em branco ou até o fim do texto. Um `lembrete/` ou `terapia/` novo fecha o lembrete aberto.
+- **Hora do lembrete:** um `hora/` na linha do `lembrete/` (`hora/11:00 lembrete/ Médico`) é a hora do lembrete. Ele **não abre um momento novo** no dia. Um `hora/` digitado dentro do texto do lembrete vai para antes do `lembrete/`, como no tópico de terapia. Fora do lembrete, `hora/` volta a valer como sempre.
+- `humor/` não faz parte do lembrete: dentro dele, fica como texto.
+- **No topo:** quando a pessoa digita um lembrete fora do topo, o editor leva o lembrete inteiro (do `lembrete/` até o `/lembrete`) para o começo do texto, assim que o cursor sai dele. Com vários lembretes, eles ficam no topo na ordem em que foram escritos. Texto colado não é mexido.
+- **Na tela**, ao ler e ao escrever: o `lembrete/` vira a etiqueta "lembrete" (componente "Tag - Lembrete"), na fileira com a hora do lembrete, e o `/lembrete` vira uma linha que separa o lembrete do resto do dia.
+- **Pelo pop-up "Novo lembrete"** (título, data, hora opcional e nota), aberto pela Centralizadora ou pelo botão de lembrete da barra lateral, ao salvar, o app escreve no topo do dia escolhido *(formato proposto, a confirmar com o grupo)*:
 
   ```
-  lembrete/ 12:00 Título — Nota
+  hora/12:00 lembrete/ Título
+  Nota
+  /lembrete
   ```
 
-  Sem hora, ela não entra. A opção "Período" (lembrete em vários dias) fica para depois do MVP.
+  Sem hora, o `hora/` não entra. A opção "Período" (lembrete em vários dias) fica para depois do MVP.
+- **Dia futuro vazio:** abaixo do "Escreva aqui...", no mesmo estilo de texto: "Use lembrete/ para deixar um recado para este dia. Ele fica no topo da página e marca o dia no calendário."
 
 ## Telas e navegação
 
@@ -155,7 +161,7 @@ Regras gerais:
   - de 7 dias até um mês, em semanas e dias: "Quarta-feira, daqui a uma semana", "Sábado, daqui a uma semana e 3 dias", "Terça-feira, há 2 semanas e um dia";
   - a partir de um mês, só em meses: "Segunda-feira, há um mês", "Sexta-feira, daqui a 3 meses";
   - a partir de um ano, só em anos: "Domingo, há um ano", "Quinta-feira, há 2 anos".
-- **Centralizadora:** uma tela de cards, aberta pelo botão Central. Os cards são Tópicos de terapia, Calendário e Estatísticas. No MVP entram Tópicos de terapia e Calendário, com o botão de novo lembrete; Estatísticas fica para depois.
+- **Centralizadora:** uma tela de cards, aberta pelo botão Central. Os cards são Tópicos de terapia, Calendário e Estatísticas. No MVP entram Tópicos de terapia e Calendário, com o botão de novo lembrete; Estatísticas fica para depois. Como no Figma: o card Calendário em cima, com o botão Novo Lembrete logo abaixo dele, e o card Tópicos de terapia embaixo.
 - **Calendário:** o mês, de segunda a domingo. Cada dia mostra um pontinho por humor, na cor do humor e na ordem do texto, com a mesma regra da faixa da semana (até 3 pontinhos e um **+** se houver mais), sobre a célula neutra. A marca no canto mostra que o dia tem lembrete, e hoje fica destacado. Setas trocam o mês, e tocar num dia abre esse dia. Aparece como card na Centralizadora e em tela cheia, por "ver calendário".
 - Ao abrir o app, o dia de hoje aparece direto, no modo ler, sem telas no meio (a exceção é a primeira abertura, com as Boas-vindas).
 - **Boas-vindas:** só na primeira abertura, 5 telas com "Próximo", "Pular" e pontinhos de progresso, terminando em "Tudo pronto". Ali, "Começar" abre Hoje com o texto de exemplo, e "Quero saber mais" abre um guia com um assunto por função do app. O mesmo guia fica em Configurações › Como usar os comandos.
