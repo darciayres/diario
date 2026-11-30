@@ -188,6 +188,21 @@ describe('Tela do dia (hoje)', () => {
     expect(editor.parentElement).not.toHaveTextContent('Escreva aqui...')
   })
 
+  it('dia futuro vazio: embaixo do "Escreva aqui...", o texto sobre os lembretes, que some ao escrever', async () => {
+    render(<Dia data="2026-10-30" hoje={HOJE} />)
+    const editor = await acharEditor()
+    expect(editor.parentElement).toHaveTextContent('Escreva aqui...')
+    expect(editor.parentElement).toHaveTextContent('Use lembrete/ para deixar um recado para este dia.')
+    escrever(editor, 'oi')
+    expect(editor.parentElement).not.toHaveTextContent('Use lembrete/')
+  })
+
+  it('hoje, o dia vazio não fala dos lembretes', async () => {
+    render(<Hoje />)
+    const editor = await acharEditor()
+    expect(editor.parentElement).not.toHaveTextContent('Use lembrete/')
+  })
+
   it('a dica não entra no texto salvo', async () => {
     render(<Hoje />)
     expect(textoDo(await acharEditor())).toBe('')

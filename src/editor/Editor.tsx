@@ -75,6 +75,16 @@ const tema = EditorView.theme({
 })
 
 /** true em telas de toque (celular, tablet), onde o teclado aparece na tela. */
+/** O texto do dia futuro vazio: o "Escreva aqui..." e, embaixo, o que é um lembrete. */
+export const TEXTO_SOBRE_LEMBRETES =
+  'Use lembrete/ para deixar um recado para este dia. Ele fica no topo da página e marca o dia no calendário.'
+
+function dicaDoDiaFuturo(): HTMLElement {
+  const dica = document.createElement('span')
+  dica.append('Escreva aqui...', document.createElement('br'), document.createElement('br'), TEXTO_SOBRE_LEMBRETES)
+  return dica
+}
+
 const ehTelaDeToque = () => window.matchMedia?.('(pointer: coarse)').matches ?? false
 
 // Depois que o texto perde o foco, quanto esperar (em milissegundos) antes de voltar para o modo ler.
@@ -176,8 +186,9 @@ export function Editor({ texto, aoMudar, modo, aoMudarModo, antesDoFoco, ehHoje 
             bottom: espacoDoTecladoAgora() + MARGEM_DO_CURSOR_EMBAIXO,
           })),
           compartimentoDoModo.current.of(configuracaoDoModo(modoInicial)),
-          // Dia vazio: dica em cinza, que some assim que a pessoa começa a escrever.
-          placeholder('Escreva aqui...'),
+          // Dia vazio: dica em cinza, que some assim que a pessoa começa a escrever. Num dia futuro,
+          // ganha embaixo, no mesmo estilo, o texto sobre os lembretes (regra do PRODUTO.md).
+          placeholder(dia.diaFuturo ? dicaDoDiaFuturo() : 'Escreva aqui...'),
           // Num dia que ainda não chegou, humor/ é erro: não vira etiqueta e ganha aviso.
           diaFuturoNoEditor.of(dia.diaFuturo),
           etiquetas(),
