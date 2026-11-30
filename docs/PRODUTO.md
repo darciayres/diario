@@ -136,7 +136,7 @@ Regras gerais:
 - `humor/` não faz parte do lembrete: dentro dele, fica como texto.
 - **No topo:** quando a pessoa digita um lembrete fora do topo, o editor leva o lembrete inteiro (do `lembrete/` até o `/lembrete`) para o começo do texto, assim que o cursor sai dele. Com vários lembretes, eles ficam no topo na ordem em que foram escritos. Texto colado não é mexido.
 - **Na tela**, ao ler e ao escrever: o `lembrete/` vira a etiqueta "lembrete" (componente "Tag - Lembrete"), na fileira com a hora do lembrete, e o `/lembrete` vira uma linha que separa o lembrete do resto do dia.
-- **Pelo pop-up "Novo lembrete"** (título, data, hora opcional e nota), aberto pela Centralizadora ou pelo botão de lembrete da barra lateral, ao salvar, o app escreve no topo do dia escolhido *(formato proposto, a confirmar com o grupo)*:
+- **Pelo pop-up "Novo lembrete"** (título, data, hora opcional e nota), aberto pela Centralizadora ou pelo botão de lembrete da barra lateral, ao salvar, o app escreve no topo do dia escolhido, depois dos lembretes que já estão lá. O pop-up abre e fecha como o de terapia (esmaecendo em 0,3 s, sobre a tela desfocada):
 
   ```
   hora/12:00 lembrete/ Título
