@@ -21,7 +21,8 @@
    acima da linha do texto, com os mesmos 12 px de espaço da linha que só tem etiquetas. */
 .etiquetas--texto-abaixo {
   display: flex;
-  padding: 12px 0;
+  /* Os 4 px dos lados são o recuo das linhas do editor: a faixa fica alinhada com as outras fileiras. */
+  padding: 12px 4px;
 }
 
 .etiqueta {
@@ -96,6 +97,16 @@
 }
 
 .etiqueta--terapia {
+  box-sizing: border-box;
+  gap: 6px;
+  height: 31px;
+  padding: 2.5px 8px 2.5px 6px;
+  border-radius: 12px;
+  color: var(--texto-principal);
+}
+
+/* Figma: "Tag - Lembrete": ícone de 20 px com 6 px de cada lado e o nome, com 8 px depois. */
+.etiqueta--lembrete {
   box-sizing: border-box;
   gap: 6px;
   height: 31px;

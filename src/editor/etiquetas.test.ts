@@ -12,25 +12,25 @@ describe('etiquetas: o que vira etiqueta', () => {
   it('hora/ numa linha e humor/ na de baixo viram uma fileira só', () => {
     const texto = 'hora/08:30\nhumor/5\nO dia foi ótimo'
     expect(calcularTrechos(texto, semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 18, hora: '08:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null },
+      { tipo: 'etiqueta', de: 0, ate: 18, hora: '08:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null, lembrete: false, fimLembrete: null },
     ])
   })
 
   it('hora/ sem humor vira só a etiqueta de hora', () => {
     expect(calcularTrechos('hora/09:40', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 10, hora: '09:40', humor: null, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null },
+      { tipo: 'etiqueta', de: 0, ate: 10, hora: '09:40', humor: null, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null, lembrete: false, fimLembrete: null },
     ])
   })
 
   it('humor/ sem hora (no bloco inicial) vira só a etiqueta de humor', () => {
     expect(calcularTrechos('humor/ 2', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 8, hora: null, humor: 2, terapia: null, linhaInteira: true, fimHora: null, fimHumor: 8, fimTerapia: null, inicioTerapia: null },
+      { tipo: 'etiqueta', de: 0, ate: 8, hora: null, humor: 2, terapia: null, linhaInteira: true, fimHora: null, fimHumor: 8, fimTerapia: null, inicioTerapia: null, lembrete: false, fimLembrete: null },
     ])
   })
 
   it('comando seguido de texto na mesma linha: só o comando vira etiqueta', () => {
     expect(calcularTrechos('hora/14:32 fui almoçar', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 10, hora: '14:32', humor: null, terapia: null, linhaInteira: false, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null },
+      { tipo: 'etiqueta', de: 0, ate: 10, hora: '14:32', humor: null, terapia: null, linhaInteira: false, fimHora: 10, fimHumor: null, fimTerapia: null, inicioTerapia: null, lembrete: false, fimLembrete: null },
     ])
   })
 
@@ -67,7 +67,7 @@ describe('etiquetas: o que vira etiqueta', () => {
 describe('etiquetas: vários comandos na mesma linha', () => {
   it('hora/14:30 humor/5 sozinhos na linha viram uma fileira só', () => {
     expect(calcularTrechos('hora/14:30 humor/5\nalmocei', semCursor)).toEqual([
-      { tipo: 'etiqueta', de: 0, ate: 18, hora: '14:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null },
+      { tipo: 'etiqueta', de: 0, ate: 18, hora: '14:30', humor: 5, terapia: null, linhaInteira: true, fimHora: 10, fimHumor: 18, fimTerapia: null, inicioTerapia: null, lembrete: false, fimLembrete: null },
     ])
   })
 
@@ -172,5 +172,29 @@ describe('tocar no círculo da terapia', () => {
     expect(trocaDaLetraDaTerapia('hora/11:00 terapia(F)/ X', 11)).toEqual({ de: 18, ate: 21, inserir: '(T)' })
     expect(trocaDaLetraDaTerapia('Terapia(t)/ X', 0)).toEqual({ de: 7, ate: 10, inserir: '(F)' })
     expect(trocaDaLetraDaTerapia('terapia/ X', 0)).toEqual({ de: 7, ate: 7, inserir: '(F)' })
+  })
+})
+
+describe('lembrete na tela (regras do PRODUTO.md)', () => {
+  it('o lembrete/ vira a etiqueta "lembrete", na fileira com a hora do lembrete', () => {
+    const [etiqueta] = calcularTrechos('hora/11:00 lembrete/ Médico', [])
+    expect(etiqueta).toMatchObject({ tipo: 'etiqueta', hora: '11:00', humor: null, lembrete: true, de: 0, ate: 20 })
+    expect(etiqueta).toMatchObject({ linhaInteira: false, fimHora: 10, fimLembrete: 20 })
+  })
+
+  it('sem hora, só a etiqueta de lembrete', () => {
+    const [etiqueta] = calcularTrechos('lembrete/\nMédico', [])
+    expect(etiqueta).toMatchObject({ tipo: 'etiqueta', hora: null, lembrete: true, linhaInteira: true })
+  })
+
+  it('o /lembrete vira uma linha; com o cursor em cima, volta a ser texto', () => {
+    const texto = 'lembrete/ Médico\n/lembrete\nDepois.'
+    expect(calcularTrechos(texto, [])).toContainEqual({ tipo: 'fim-lembrete', de: 17, ate: 26 })
+    expect(calcularTrechos(texto, [{ from: 20, to: 20 }])).toContainEqual({ tipo: 'ativo', de: 17, ate: 26 })
+  })
+
+  it('tocar na etiqueta põe o cursor logo depois do lembrete/', () => {
+    expect(posicaoAoTocar('hora/11:00 lembrete/ Médico', 0, 'lembrete')).toBe(20)
+    expect(posicaoAoTocar('hora/11:00 lembrete/ Médico', 0, 'hora')).toBe(10)
   })
 })

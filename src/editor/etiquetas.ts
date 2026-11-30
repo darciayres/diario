@@ -4,12 +4,15 @@
 // Na terapia (regras do PRODUTO.md): o terapia/ vira a etiqueta, a letra vira o círculo ao lado
 // (vazio para T, com check para F), o /terapia vira uma linha e o texto de um tópico concluído
 // fica na cor de texto secundário. Tocar no círculo marca e desmarca o tópico.
+// No lembrete (componente "Tag - Lembrete"): o lembrete/ vira a etiqueta "lembrete", na fileira com
+// a hora do lembrete, e o /lembrete vira uma linha, como o /terapia.
 
 import { StateField, type EditorState, type Extension } from '@codemirror/state'
 import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view'
 import iconeTerapiaAberta from '../assets/icones/terapia_aberto.svg'
 import iconeTerapiaConcluida from '../assets/icones/terapia_concluido.svg'
 import iconeTerapia from '../assets/icones/supervised_user_circle.svg'
+import iconeLembrete from '../assets/icones/bookmark.svg'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import { parse } from '../parser/index.ts'
 import { diaFuturo as ehDiaFuturo, modoLeitura } from './modo.ts'
@@ -24,6 +27,8 @@ export type Trecho =
       humor: number | null
       /** Tópico de terapia na fileira: true se aberto (T), false se concluído (F); null se não há. */
       terapia: boolean | null
+      /** true se a fileira tem a etiqueta de lembrete. */
+      lembrete: boolean
       linhaInteira: boolean
       /** Onde termina cada comando: é ali que o cursor vai ao tocar na etiqueta. */
       fimHora: number | null
@@ -31,17 +36,26 @@ export type Trecho =
       fimTerapia: number | null
       /** Onde começa o terapia/ (para trocar a letra ao tocar no círculo). */
       inicioTerapia: number | null
+      fimLembrete: number | null
     }
   | { tipo: 'ativo'; de: number; ate: number }
   /** O `/terapia` que fecha um tópico: vira uma linha. */
   | { tipo: 'fim-terapia'; de: number; ate: number }
+  /** O `/lembrete` que fecha um lembrete: vira uma linha, como o `/terapia`. */
+  | { tipo: 'fim-lembrete'; de: number; ate: number }
   /** O texto de um tópico concluído (F), da linha `linhaDe` até a `linhaAte`: fica na cor secundária. */
   | { tipo: 'concluido'; linhaDe: number; linhaAte: number; de: number; ate: number }
 
 type Selecao = { from: number; to: number }
 
 /** Um comando válido, com a posição no texto inteiro. */
-type Comando = { de: number; ate: number; linha: number; tipo: 'hora' | 'humor' | 'terapia'; valor: string | number | boolean }
+type Comando = {
+  de: number
+  ate: number
+  linha: number
+  tipo: 'hora' | 'humor' | 'terapia' | 'lembrete'
+  valor: string | number | boolean
+}
 
 /** Função pura: diz quais trechos do texto viram etiqueta e quais ficam destacados. */
 export function calcularTrechos(texto: string, selecoes: readonly Selecao[], diaFuturo = false): Trecho[] {
@@ -127,7 +141,39 @@ export function calcularTrechos(texto: string, selecoes: readonly Selecao[], dia
     grupos.push(...resto, grupo)
   }
 
+  // O lembrete/ e a hora dele (o hora/ da mesma linha, que não abre momento): uma fileira só.
+  for (const lembrete of dia.lembretes) {
+    const inicio = inicioDaLinha[lembrete.linhaInicial]
+    const grupo: Comando[] = [
+      {
+        tipo: 'lembrete',
+        valor: true,
+        linha: lembrete.linhaInicial,
+        de: inicio + lembrete.colunas.de,
+        ate: inicio + lembrete.colunas.ate,
+      },
+    ]
+    if (lembrete.hora !== null && lembrete.colunasHora) {
+      grupo.push({
+        tipo: 'hora',
+        valor: lembrete.hora,
+        linha: lembrete.linhaInicial,
+        de: inicio + lembrete.colunasHora.de,
+        ate: inicio + lembrete.colunasHora.ate,
+      })
+    }
+    grupos.push(grupo.sort((a, b) => a.de - b.de))
+  }
+
   const trechos: Trecho[] = []
+  for (const lembrete of dia.lembretes) {
+    // O /lembrete que fecha o lembrete vira uma linha (ou volta a ser texto com o cursor em cima).
+    if (!lembrete.fechado) continue
+    const de = inicioDaLinha[lembrete.linhaFinal]
+    const ate = de + linhas[lembrete.linhaFinal].length
+    const tocado = selecoes.some((s) => s.from <= ate && s.to >= de)
+    trechos.push({ tipo: tocado ? 'ativo' : 'fim-lembrete', de, ate })
+  }
   for (const topico of dia.topicos) {
     // O /terapia que fecha o tópico vira uma linha (ou volta a ser texto com o cursor em cima).
     if (topico.fechado) {
@@ -155,6 +201,7 @@ export function calcularTrechos(texto: string, selecoes: readonly Selecao[], dia
       const hora = grupo.find((c) => c.tipo === 'hora')
       const humor = grupo.find((c) => c.tipo === 'humor')
       const terapia = grupo.find((c) => c.tipo === 'terapia')
+      const lembrete = grupo.find((c) => c.tipo === 'lembrete')
       trechos.push({
         tipo: 'etiqueta',
         de,
@@ -162,12 +209,14 @@ export function calcularTrechos(texto: string, selecoes: readonly Selecao[], dia
         hora: hora ? (hora.valor as string) : null,
         humor: humor ? (humor.valor as number) : null,
         terapia: terapia ? (terapia.valor as boolean) : null,
+        lembrete: lembrete !== undefined,
         // Empilhados em duas linhas já são, por definição, sozinhos nas linhas deles.
         linhaInteira: grupo[0].linha !== grupo[grupo.length - 1].linha || soIssoNaLinha(grupo[0].linha, de, ate),
         fimHora: hora ? hora.ate : null,
         fimHumor: humor ? humor.ate : null,
         fimTerapia: terapia ? terapia.ate : null,
         inicioTerapia: terapia ? terapia.de : null,
+        fimLembrete: lembrete ? lembrete.ate : null,
       })
     }
   }
@@ -178,13 +227,21 @@ class EtiquetasWidget extends WidgetType {
   readonly hora: string | null
   readonly humor: number | null
   readonly terapia: boolean | null
+  readonly lembrete: boolean
   readonly textoAbaixo: boolean
 
-  constructor(hora: string | null, humor: number | null, terapia: boolean | null, textoAbaixo = false) {
+  constructor(
+    hora: string | null,
+    humor: number | null,
+    terapia: boolean | null,
+    lembrete: boolean,
+    textoAbaixo = false,
+  ) {
     super()
     this.hora = hora
     this.humor = humor
     this.terapia = terapia
+    this.lembrete = lembrete
     this.textoAbaixo = textoAbaixo
   }
 
@@ -193,6 +250,7 @@ class EtiquetasWidget extends WidgetType {
       outro.hora === this.hora &&
       outro.humor === this.humor &&
       outro.terapia === this.terapia &&
+      outro.lembrete === this.lembrete &&
       outro.textoAbaixo === this.textoAbaixo
     )
   }
@@ -253,6 +311,20 @@ class EtiquetasWidget extends WidgetType {
       grupo.append(etiqueta, circulo)
       fileira.append(grupo)
     }
+    if (this.lembrete) {
+      // Figma: "Tag - Lembrete" (ícone bookmark e o nome).
+      const etiqueta = document.createElement('span')
+      etiqueta.className = 'etiqueta etiqueta--lembrete'
+      const icone = document.createElement('img')
+      icone.src = iconeLembrete
+      icone.alt = ''
+      icone.width = 20
+      icone.height = 20
+      const nome = document.createElement('span')
+      nome.textContent = 'lembrete'
+      etiqueta.append(icone, nome)
+      fileira.append(etiqueta)
+    }
     return fileira
   }
 
@@ -262,16 +334,21 @@ class EtiquetasWidget extends WidgetType {
   }
 }
 
-/** A linha que fica no lugar do `/terapia` (Figma: "Divider"). */
+/** A linha que fica no lugar do `/terapia` ou do `/lembrete` (Figma: "Divider"). */
 class FimDaTerapiaWidget extends WidgetType {
-  eq() {
-    return true
+  readonly rotulo: string
+  constructor(rotulo = 'Fim do tópico de terapia') {
+    super()
+    this.rotulo = rotulo
+  }
+  eq(outro: FimDaTerapiaWidget) {
+    return outro.rotulo === this.rotulo
   }
   toDOM() {
     const linha = document.createElement('span')
     linha.className = 'fim-terapia'
     linha.setAttribute('role', 'separator')
-    linha.setAttribute('aria-label', 'Fim do tópico de terapia')
+    linha.setAttribute('aria-label', this.rotulo)
     return linha
   }
   ignoreEvent() {
@@ -292,20 +369,21 @@ function decorar(state: EditorState): DecorationSet {
   for (const t of trechos) {
     if (t.tipo === 'ativo') {
       if (t.ate > t.de) decoracoes.push(destaque.range(t.de, t.ate))
-    } else if (t.tipo === 'fim-terapia') {
+    } else if (t.tipo === 'fim-terapia' || t.tipo === 'fim-lembrete') {
+      const rotulo = t.tipo === 'fim-lembrete' ? 'Fim do lembrete' : 'Fim do tópico de terapia'
       decoracoes.push(linhaDoFimDaTerapia.range(t.de))
-      decoracoes.push(Decoration.replace({ widget: new FimDaTerapiaWidget() }).range(t.de, t.ate))
+      decoracoes.push(Decoration.replace({ widget: new FimDaTerapiaWidget(rotulo) }).range(t.de, t.ate))
     } else if (t.tipo === 'concluido') {
       for (let n = t.linhaDe; n <= t.linhaAte; n++) decoracoes.push(linhaConcluida.range(state.doc.line(n + 1).from))
     } else {
       const linha = state.doc.lineAt(t.de)
-      if (!t.linhaInteira && t.terapia !== null) {
+      if (!t.linhaInteira && (t.terapia !== null || t.lembrete)) {
         // Tópico com texto na mesma linha do terapia/: as etiquetas ficam numa faixa acima da linha,
         // e os comandos (com os espaços antes do texto) somem da linha, que fica só com o texto.
         const espaco = /^[ \t]*/.exec(state.doc.sliceString(t.ate, linha.to))![0].length
         decoracoes.push(
           Decoration.widget({
-            widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, true),
+            widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, t.lembrete, true),
             block: true,
             side: -1,
           }).range(linha.from),
@@ -314,13 +392,13 @@ function decorar(state: EditorState): DecorationSet {
         continue
       }
       if (t.linhaInteira) decoracoes.push(linhaDeEtiquetas.range(linha.from))
-      decoracoes.push(Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia) }).range(t.de, t.ate))
+      decoracoes.push(Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, t.lembrete) }).range(t.de, t.ate))
     }
   }
   return Decoration.set(decoracoes, true)
 }
 
-type EtiquetaTocada = 'hora' | 'humor' | 'terapia' | null
+type EtiquetaTocada = 'hora' | 'humor' | 'terapia' | 'lembrete' | null
 
 /**
  * A fileira de etiquetas que começa em `inicio`. A faixa acima da linha (tópico com texto na mesma
@@ -348,6 +426,7 @@ export function posicaoAoTocar(
   if (tocou === 'hora' && trecho.fimHora !== null) return trecho.fimHora
   if (tocou === 'humor' && trecho.fimHumor !== null) return trecho.fimHumor
   if (tocou === 'terapia' && trecho.fimTerapia !== null) return trecho.fimTerapia
+  if (tocou === 'lembrete' && trecho.fimLembrete !== null) return trecho.fimLembrete
   return trecho.ate
 }
 
@@ -382,7 +461,9 @@ export function posicaoDoToqueNaEtiqueta(evento: MouseEvent, view: EditorView): 
       ? 'humor'
       : alvo?.closest('.etiqueta-terapia')
         ? 'terapia'
-        : null
+        : alvo?.closest('.etiqueta--lembrete')
+          ? 'lembrete'
+          : null
   return posicaoAoTocar(view.state.doc.toString(), view.posAtDOM(fileira), tocou, view.state.facet(ehDiaFuturo))
 }
 
