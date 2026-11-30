@@ -61,29 +61,20 @@
 }
 
 /* A marca de lembrete no canto de cima, à direita (Figma: "Data S", lembrete=true). Ela sai um
-   pouco da célula e é cortada pela borda arredondada, como no desenho. */
+   pouco da célula e é cortada pela borda arredondada, como no desenho. O desenho do Figma vem com
+   a sombra em volta (4 px de cada lado e 3 px em cima): no tamanho natural, ele fica nítido, e a
+   marca em si fica onde está no Figma (8,75 × 11,25 px, a 23 px da esquerda e 1 px acima). */
 .faixa-da-semana__dia {
   position: relative;
   overflow: hidden;
 }
 
-.faixa-da-semana__lembrete-fundo,
-.faixa-da-semana__lembrete-frente {
+.faixa-da-semana__lembrete {
   position: absolute;
-}
-
-.faixa-da-semana__lembrete-fundo {
-  top: -3px;
-  left: 20px;
-  width: 15px;
-  height: 15px;
-}
-
-.faixa-da-semana__lembrete-frente {
-  top: -1px;
-  left: 23px;
-  width: 8.75px;
-  height: 11.25px;
+  top: -4px;
+  left: 19px;
+  width: 16.75px;
+  height: 19.25px;
 }
 
 .faixa-da-semana__dia--hoje {

@@ -184,24 +184,14 @@
   transform: translate(-50%, -50%);
 }
 
-/* A marca de lembrete no canto de cima, à direita, como na faixa da semana. */
-.card-calendario__lembrete-fundo,
-.card-calendario__lembrete-frente {
+/* A marca de lembrete no canto de cima, à direita, como na faixa da semana: o desenho do Figma
+   no tamanho natural (com a sombra em volta), e a marca a 0,25 px da borda direita. */
+.card-calendario__lembrete {
   position: absolute;
-}
-
-.card-calendario__lembrete-fundo {
-  top: -3px;
-  right: -3px;
-  width: 15px;
-  height: 15px;
-}
-
-.card-calendario__lembrete-frente {
-  top: -1px;
-  right: 0;
-  width: 8.75px;
-  height: 11.25px;
+  top: -4px;
+  right: -3.75px;
+  width: 16.75px;
+  height: 19.25px;
 }
 
 /* Legenda: ponto de 8 px e o nome. */

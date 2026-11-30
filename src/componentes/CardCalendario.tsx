@@ -9,7 +9,6 @@ import iconeVoltar from '../assets/icones/arrow_back_ios_24.svg'
 import iconeAvancar from '../assets/icones/arrow_forward_ios_24.svg'
 import iconeVerCalendario from '../assets/icones/arrow_forward_ios_14_primaria.svg'
 import iconeMarcaDeLembrete from '../assets/icones/lembrete_marca.svg'
-import iconeMarcaDeLembreteFundo from '../assets/icones/lembrete_marca_fundo.svg'
 import { nomeDoMes, semanasDoMes } from '../datas.ts'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import { MAXIMO_DE_PONTINHOS, type ResumoDoDia } from '../resumoDoDia.ts'
@@ -61,8 +60,7 @@ export function CardCalendario({ hoje, resumos, aoAbrirDia }: Props) {
         </span>
         {lembrete && (
           <span className="card-calendario__marca" aria-hidden="true">
-            <img className="card-calendario__lembrete-fundo" src={iconeMarcaDeLembreteFundo} alt="" />
-            <img className="card-calendario__lembrete-frente" src={iconeMarcaDeLembrete} alt="" />
+            <img className="card-calendario__lembrete" src={iconeMarcaDeLembrete} alt="" />
           </span>
         )}
       </button>

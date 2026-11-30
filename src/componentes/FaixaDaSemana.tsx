@@ -8,7 +8,6 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import iconeMais from '../assets/icones/add.svg'
 import { carregarDias } from '../armazenamento/dia.ts'
 import iconeMarcaDeLembrete from '../assets/icones/lembrete_marca.svg'
-import iconeMarcaDeLembreteFundo from '../assets/icones/lembrete_marca_fundo.svg'
 import { semanaDe, somarDias } from '../datas.ts'
 import { NOMES_DO_HUMOR } from '../humor.ts'
 import { MAXIMO_DE_PONTINHOS, resumoDoTexto } from '../resumoDoDia.ts'
@@ -156,10 +155,7 @@ export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
           )}
         </span>
         {lembrete && (
-          <span className="faixa-da-semana__lembrete" aria-hidden="true">
-            <img className="faixa-da-semana__lembrete-fundo" src={iconeMarcaDeLembreteFundo} alt="" />
-            <img className="faixa-da-semana__lembrete-frente" src={iconeMarcaDeLembrete} alt="" />
-          </span>
+          <img className="faixa-da-semana__lembrete" src={iconeMarcaDeLembrete} alt="" aria-hidden="true" />
         )}
       </button>
     )
