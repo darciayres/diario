@@ -108,7 +108,12 @@ Regras gerais:
 - `terapia/` sem a letra (num texto colado, por exemplo) vale como tópico aberto; como todo texto colado, o app não o troca.
 - **Na tela**, ao ler e ao escrever (como a hora e o humor): o `terapia/` vira a etiqueta "Tópico de terapia", na fileira da hora e do humor do momento; a letra vira um círculo ao lado dela, vazio para T e com check para F; e o `/terapia` vira uma linha que separa o tópico do texto seguinte. O texto de um tópico aberto fica na cor normal; o de um tópico concluído, na cor de texto secundário. O estado nunca depende só de cor: o círculo mostra se o tópico já foi falado.
 - **Tocar no círculo** marca o tópico como falado (T vira F) ou desmarca (F vira T), trocando a letra no texto. **Tocar na etiqueta** mostra o comando como texto, para editar, como nas etiquetas de hora e humor. O círculo tem área de toque de pelo menos 44 px, maior que o desenho.
-- Os tópicos abertos de todos os dias aparecem no **card Tópicos de terapia, dentro da Centralizadora** (não há uma página só para eles). Ao marcar um como concluído, o comando no texto vira `terapia(F)/` e ele sai da lista. A pessoa também pode trocar a letra à mão.
+- Os tópicos de todos os dias aparecem no **card Tópicos de terapia, dentro da Centralizadora** (não há uma página só para eles), em duas abas: **Abertos** e **Arquivos** (os concluídos). Nas duas, o tópico mais novo fica em cima, e a lista rola dentro do card.
+- Cada item mostra o círculo, o texto do tópico em até duas linhas e a data do dia: "Texto do tópico | 29/11/26". Um texto maior termina com "..." antes do "| 29/11/26". Nos Arquivos, o círculo tem o check, e o texto e a data ficam riscados. Cada item tem pelo menos 44 px de altura.
+- **Tocar no círculo** de um tópico aberto marca como concluído: o comando no texto vira `terapia(F)/`, o item sai da lista com uma animação curta e vai para Arquivos, e um aviso "Tópico arquivado", com **Desfazer**, aparece por alguns segundos. Nos Arquivos, tocar no círculo devolve o tópico para Abertos (`terapia(T)/`). A pessoa também pode trocar a letra à mão.
+- **Tocar no texto** abre o dia do tópico, no momento em que ele começa.
+- Sem tópicos, o card mostra: "Ainda nada por aqui. Registre um tópico escrevendo terapia/ no seu dia." Nos Arquivos: "Nenhum tópico arquivado ainda."
+- A busca aparece no card, mas só funciona depois do MVP.
 - **Pelo pop-up "Tópico de terapia"** (título, nota e humor opcional), aberto pelo card Tópicos de terapia da Centralizadora, ao salvar, o app acrescenta ao fim do texto de hoje um momento novo *(formato proposto, a confirmar com o grupo)*:
 
   ```
