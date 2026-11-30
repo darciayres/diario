@@ -405,3 +405,55 @@ describe('pop-up "Tópico de terapia"', () => {
     expect(await carregarDia('2026-10-21')).toBe('')
   })
 })
+
+describe('card Calendário da Centralizadora', () => {
+  const calendario = () => within(screen.getByRole('region', { name: 'Calendário' }))
+
+  async function abrirCentral() {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Central' }))
+    return screen.findByRole('region', { name: 'Calendário' })
+  }
+
+  it('abre no mês de hoje, com hoje destacado, em cima do Novo Lembrete e do card de terapia', async () => {
+    await abrirCentral()
+    expect(calendario().getByText('Outubro')).toBeInTheDocument()
+    expect(calendario().getByText('2026')).toBeInTheDocument()
+    expect(calendario().getByRole('button', { name: /^Hoje, 21 de Outubro/ })).toHaveAttribute('aria-current', 'date')
+    const ordem = [
+      screen.getByRole('region', { name: 'Calendário' }),
+      screen.getByRole('button', { name: 'Novo Lembrete' }),
+      screen.getByRole('region', { name: 'Terapia' }),
+    ]
+    expect(ordem[0].compareDocumentPosition(ordem[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(ordem[1].compareDocumentPosition(ordem[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('cada dia mostra os humores e a marca de lembrete', async () => {
+    await salvarDia('2026-10-20', 'hora/08:00 humor/2\nhora/12:00 humor/4')
+    await salvarDia('2026-10-28', 'lembrete/ Médico\n/lembrete')
+    await abrirCentral()
+    const terca = await calendario().findByRole('button', { name: '20 de Outubro: Mal, Bem' })
+    expect(terca.querySelectorAll('.card-calendario__pontinho')).toHaveLength(2)
+    expect(calendario().getByRole('button', { name: '28 de Outubro, com lembrete' }).querySelector('.card-calendario__marca')).not.toBeNull()
+  })
+
+  it('as setas trocam o mês e o ano', async () => {
+    await abrirCentral()
+    fireEvent.click(calendario().getByRole('button', { name: 'Mês seguinte' }))
+    fireEvent.click(calendario().getByRole('button', { name: 'Mês seguinte' }))
+    fireEvent.click(calendario().getByRole('button', { name: 'Mês seguinte' }))
+    expect(calendario().getByText('Janeiro')).toBeInTheDocument()
+    expect(calendario().getByText('2027')).toBeInTheDocument()
+    fireEvent.click(calendario().getByRole('button', { name: 'Ano anterior' }))
+    expect(calendario().getByText('2026')).toBeInTheDocument()
+    expect(calendario().getByRole('button', { name: '1 de Janeiro' })).toBeInTheDocument()
+  })
+
+  it('tocar num dia abre esse dia', async () => {
+    await abrirCentral()
+    fireEvent.click(calendario().getByRole('button', { name: '15 de Outubro' }))
+    await waitFor(() => expect(titulo()).toContain('15 de Outubro'))
+    expect(window.location.hash).toBe('#2026-10-15')
+  })
+})

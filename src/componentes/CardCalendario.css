@@ -1,0 +1,228 @@
+/* Card Calendário (Figma: "Centralizadora Calendário"). 353 px de largura, como a coluna. */
+.card-calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Título e "ver calendário", com 16 px de cada lado, alinhados embaixo. */
+.card-calendario__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.card-calendario__titulo {
+  margin: 0;
+  color: var(--texto-principal);
+  font: var(--tipo-titulo-medio);
+}
+
+/* "ver calendário >": alinhado embaixo com o título; a área de toque vai além do texto (44 px). */
+.card-calendario__ver {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acao-primaria);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+}
+
+.card-calendario__ver::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+
+.card-calendario__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* O cartão do mês (Figma: "Calendar"). */
+.card-calendario__cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 16px 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  box-shadow: var(--sombra-sutil);
+}
+
+.card-calendario__navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "< Outubro >" e "< 2026 >": setas de 24 px, 8 px longe do nome (Figma). A área de toque vai além
+   do desenho, até 44 × 44 px, sem empurrar nada (os nomes de mês compridos cabem no cartão). */
+.card-calendario__seletor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-calendario__seta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.card-calendario__seta::after {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
+}
+
+.card-calendario__nome {
+  color: var(--texto-principal);
+  font: var(--tipo-titulo-pequeno);
+}
+
+/* S T Q Q S S D, com a divisória embaixo. */
+.card-calendario__letras {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  justify-content: space-between;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--borda-padrao);
+  color: var(--texto-secundario);
+  font: var(--tipo-corpo-pequeno);
+  line-height: 32px;
+  text-align: center;
+}
+
+.card-calendario__mes {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  justify-content: space-between;
+  row-gap: 8px;
+  padding-top: 4px;
+}
+
+/* Cada dia (Figma: "Data M", Calendar): número em cima, pontinhos embaixo. */
+.card-calendario__dia {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 36px;
+  height: 40px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--fundo-app);
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+  line-height: 22px;
+  cursor: pointer;
+}
+
+/* O desenho tem 36 × 40 px; a área de toque vai um pouco além dele, até 44 × 44 px. */
+.card-calendario__dia::after {
+  content: '';
+  position: absolute;
+  inset: -2px -4px;
+}
+
+/* A marca de lembrete sai um pouco do dia e é cortada pela borda arredondada, como no desenho. */
+.card-calendario__marca {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.card-calendario__dia--hoje {
+  background: var(--comando-fundo-ativo);
+}
+
+.card-calendario__pontinhos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 4px;
+}
+
+.card-calendario__pontinho {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+/* O "+" dos dias com mais de 3 humores: 6 px dentro de um espaço de 4 px. */
+.card-calendario__mais {
+  position: relative;
+  width: 4px;
+  height: 4px;
+}
+
+.card-calendario__mais img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* A marca de lembrete no canto de cima, à direita, como na faixa da semana. */
+.card-calendario__lembrete-fundo,
+.card-calendario__lembrete-frente {
+  position: absolute;
+}
+
+.card-calendario__lembrete-fundo {
+  top: -3px;
+  right: -3px;
+  width: 15px;
+  height: 15px;
+}
+
+.card-calendario__lembrete-frente {
+  top: -1px;
+  right: 0;
+  width: 8.75px;
+  height: 11.25px;
+}
+
+/* Legenda: ponto de 8 px e o nome. */
+.card-calendario__legenda {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-xpequeno);
+}
+
+.card-calendario__legenda li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-calendario__ponto-da-legenda {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

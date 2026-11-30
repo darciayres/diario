@@ -35,6 +35,29 @@
   white-space: nowrap;
 }
 
+/* O card Calendário e, 20 px abaixo, o botão Novo Lembrete (Figma: "Button"). */
+.central__calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.central__novo-lembrete {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  box-shadow: var(--sombra-sutil);
+  color: var(--acao-primaria);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+}
+
 .central__aviso {
   margin: 0;
   color: var(--texto-principal);

@@ -11,7 +11,7 @@ import iconeMarcaDeLembrete from '../assets/icones/lembrete_marca.svg'
 import iconeMarcaDeLembreteFundo from '../assets/icones/lembrete_marca_fundo.svg'
 import { semanaDe, somarDias } from '../datas.ts'
 import { NOMES_DO_HUMOR } from '../humor.ts'
-import { parse } from '../parser/index.ts'
+import { MAXIMO_DE_PONTINHOS, resumoDoTexto } from '../resumoDoDia.ts'
 import './FaixaDaSemana.css'
 
 const LETRAS_DA_SEMANA = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
@@ -24,8 +24,6 @@ const ARRASTE_PARA_TROCAR = 50
 const FOLGA_DO_TOQUE = 8
 // Duração do deslize entre semanas, igual ao Figma (0,4 s); o mesmo valor está no CSS.
 const DURACAO_DO_DESLIZE = 400
-// Quantos pontinhos aparecem antes do "+".
-const MAXIMO_DE_PONTINHOS = 3
 
 type Props = {
   hoje: string
@@ -36,17 +34,6 @@ type Props = {
   aoAbrirDia: (data: string) => void
 }
 
-/**
- * O que a faixa mostra de um dia: os humores do texto, na ordem em que aparecem (dia futuro não
- * tem humor), e se ele tem lembrete.
- */
-function resumoDoTexto(texto: string, diaFuturo: boolean): { humores: number[]; lembrete: boolean } {
-  const dia = parse(texto, { diaFuturo })
-  return {
-    humores: dia.blocos.flatMap((bloco) => (bloco.humor !== null ? [bloco.humor] : [])),
-    lembrete: dia.lembretes.length > 0,
-  }
-}
 
 export function FaixaDaSemana({ hoje, diaAberto, visivel, aoAbrirDia }: Props) {
   // A segunda-feira da semana à mostra.

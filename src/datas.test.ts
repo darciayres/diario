@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dataDeHoje, horaAgora, rotuloNaListaDeDias, semanaDe, somarDias, tituloDoDia } from './datas.ts'
+import { dataDeHoje, horaAgora, nomeDoMes, rotuloNaListaDeDias, semanaDe, semanasDoMes, somarDias, tituloDoDia } from './datas.ts'
 
 describe('horaAgora', () => {
   it('usa HH:MM com zeros', () => {
@@ -103,5 +103,26 @@ describe('título do dia perto de hoje (regra do PRODUTO.md)', () => {
     expect(linha('2025-10-21')).toBe('Terça-feira, há um ano')
     expect(linha('2024-03-01')).toBe('Sexta-feira, há 2 anos')
     expect(linha('2027-10-21')).toBe('Quinta-feira, daqui a um ano')
+  })
+})
+
+describe('semanas do mês (calendário)', () => {
+  it('outubro de 2026 começa numa quinta: três dias vazios antes, e a última semana fecha no domingo', () => {
+    const semanas = semanasDoMes(2026, 10)
+    expect(semanas).toHaveLength(5)
+    expect(semanas[0]).toEqual([null, null, null, '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'])
+    expect(semanas[4]).toEqual(['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29', '2026-10-30', '2026-10-31', null])
+  })
+
+  it('fevereiro de 2027 começa na segunda e cabe em 4 semanas', () => {
+    const semanas = semanasDoMes(2027, 2)
+    expect(semanas).toHaveLength(4)
+    expect(semanas[0][0]).toBe('2027-02-01')
+    expect(semanas[3][6]).toBe('2027-02-28')
+  })
+
+  it('nome do mês com maiúscula', () => {
+    expect(nomeDoMes(10)).toBe('Outubro')
+    expect(nomeDoMes(3)).toBe('Março')
   })
 })

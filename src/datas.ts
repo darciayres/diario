@@ -119,3 +119,25 @@ export function tituloDoDia(data: string, hoje: string = data): { diaDaSemana: s
           : comMaiuscula(nomeDaSemana)
   return { diaDaSemana, diaEMes: `${dia} de ${comMaiuscula(nomeDoMes)}` }
 }
+
+/**
+ * As semanas de um mês, de segunda a domingo, para o calendário (`mes` de 1 a 12). Cada semana tem
+ * 7 posições: a data (AAAA-MM-DD) ou null nos dias que são de outro mês.
+ */
+export function semanasDoMes(ano: number, mes: number): (string | null)[][] {
+  const doisDigitos = (n: number) => String(n).padStart(2, '0')
+  const primeiro = `${ano}-${doisDigitos(mes)}-01`
+  const diasNoMes = new Date(ano, mes, 0).getDate()
+  const vazios = (paraDate(primeiro).getDay() + 6) % 7 // quantos dias antes da segunda-feira
+  const posicoes: (string | null)[] = [
+    ...Array.from({ length: vazios }, () => null),
+    ...Array.from({ length: diasNoMes }, (_, i) => `${ano}-${doisDigitos(mes)}-${doisDigitos(i + 1)}`),
+  ]
+  while (posicoes.length % 7) posicoes.push(null)
+  return Array.from({ length: posicoes.length / 7 }, (_, i) => posicoes.slice(i * 7, i * 7 + 7))
+}
+
+/** O nome do mês com maiúscula, como no calendário: "Outubro" (`mes` de 1 a 12). */
+export function nomeDoMes(mes: number): string {
+  return comMaiuscula(new Date(2026, mes - 1, 1, 12).toLocaleDateString('pt-BR', { month: 'long' }))
+}
