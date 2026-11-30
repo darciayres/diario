@@ -4,7 +4,8 @@
 // - tocar no círculo marca como concluído (T vira F) ou devolve dos Arquivos (F vira T);
 //   o item sai da lista com uma animação curta, e, ao arquivar, um aviso com Desfazer aparece;
 // - tocar no texto abre o dia do tópico, no momento em que ele começa.
-// A busca e o botão Novo Tópico aparecem, mas ainda não fazem nada (o pop-up é a tarefa 5.5).
+// O botão Novo Tópico abre o pop-up "Tópico de terapia" (quem abre é a Centralizadora).
+// A busca aparece, mas ainda não faz nada.
 import { useEffect, useRef, useState } from 'react'
 import iconeBusca from '../assets/icones/search.svg'
 import iconeAberto from '../assets/icones/terapia_aberto.svg'
@@ -32,9 +33,11 @@ type Props = {
   aoTrocar: (item: ItemDaLista) => Promise<ItemDaLista | null>
   /** Abre o dia do tópico. */
   aoAbrir: (item: ItemDaLista) => void
+  /** Abre o pop-up "Tópico de terapia". */
+  aoNovoTopico: () => void
 }
 
-export function CardTerapia({ itens, aoTrocar, aoAbrir }: Props) {
+export function CardTerapia({ itens, aoTrocar, aoAbrir, aoNovoTopico }: Props) {
   const [aba, setAba] = useState<Aba>('abertos')
   const [saindo, setSaindo] = useState<ReadonlySet<string>>(new Set())
   const [arquivado, setArquivado] = useState<ItemDaLista | null>(null)
@@ -148,8 +151,15 @@ export function CardTerapia({ itens, aoTrocar, aoAbrir }: Props) {
           )}
         </div>
 
-        {/* Botão Novo Tópico: abre o pop-up na tarefa 5.5. Por enquanto não faz nada. */}
-        <button type="button" className="card-terapia__novo" aria-disabled="true" onClick={() => {}}>
+        {/* Botão Novo Tópico: abre o pop-up. O tópico novo entra em Abertos, então a aba vai para lá. */}
+        <button
+          type="button"
+          className="card-terapia__novo"
+          onClick={() => {
+            setAba('abertos')
+            aoNovoTopico()
+          }}
+        >
           <img src={iconeNovoTopico} alt="" width={22} height={22} />
           <span>Novo Tópico</span>
         </button>

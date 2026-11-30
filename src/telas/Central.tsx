@@ -7,7 +7,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { carregarDia, carregarTodosOsDias, salvarDia } from '../armazenamento/dia.ts'
 import { CardTerapia } from '../componentes/CardTerapia.tsx'
+import { PopUpTerapia } from '../componentes/PopUpTerapia.tsx'
+import { horaAgora } from '../datas.ts'
 import {
+  textoComTopicoNovo,
   textoComTopicoTrocado,
   topicosDeTodosOsDias,
   topicosDoDia,
@@ -25,6 +28,7 @@ type Props = {
 export function Central({ hoje, aoAbrirDia }: Props) {
   const [itens, setItens] = useState<ItemDaLista[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [popUpAberto, setPopUpAberto] = useState(false)
   // As trocas entram numa fila, para duas trocas no mesmo dia nunca salvarem uma por cima da outra.
   const fila = useRef<Promise<unknown>>(Promise.resolve())
 
@@ -81,6 +85,29 @@ export function Central({ hoje, aoAbrirDia }: Props) {
     return vez
   }
 
+  /** Pop-up "Tópico de terapia": acrescenta o tópico no fim do texto de hoje, com a hora atual. */
+  function salvarTopicoNovo(topico: string, humor: number | null): Promise<boolean> {
+    const vez = fila.current.then(async () => {
+      try {
+        const novo = textoComTopicoNovo(await carregarDia(hoje), topico, humor, horaAgora())
+        if (novo === null) return false
+        if (!(await salvarDia(hoje, novo))) {
+          setErro('Não foi possível salvar. Tente de novo.')
+          return false
+        }
+        setErro(null)
+        const deHoje = topicosDoDia(hoje, novo, hoje)
+        setItens((atuais) => (atuais ? [...deHoje, ...atuais.filter((i) => i.data !== hoje)] : atuais))
+        return true
+      } catch {
+        setErro('Não foi possível salvar. Tente de novo.')
+        return false
+      }
+    })
+    fila.current = vez
+    return vez
+  }
+
   return (
     <main className="central">
       <div className="central__rolagem">
@@ -91,9 +118,15 @@ export function Central({ hoje, aoAbrirDia }: Props) {
               {erro}
             </p>
           )}
-          <CardTerapia itens={itens} aoTrocar={trocar} aoAbrir={(item) => aoAbrirDia(item.data, item.linha)} />
+          <CardTerapia
+            itens={itens}
+            aoTrocar={trocar}
+            aoAbrir={(item) => aoAbrirDia(item.data, item.linha)}
+            aoNovoTopico={() => setPopUpAberto(true)}
+          />
         </div>
       </div>
+      {popUpAberto && <PopUpTerapia aoSalvar={salvarTopicoNovo} aoFechar={() => setPopUpAberto(false)} />}
     </main>
   )
 }

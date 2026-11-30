@@ -1,0 +1,160 @@
+/* Pop-up "Tópico de terapia" (Figma: "Pop-up Terapia"). Cobre a tela inteira, sem o teclado
+   (altura posta pelo componente), com a caixa no meio. Aparece esmaecendo (Dissolve, 0,3 s, ease-out). */
+.pop-up-terapia {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pop-up-terapia-aparecer 0.3s ease-out;
+}
+
+/* Figma: "blur", desfoque de 2 px sobre a tela. */
+.pop-up-terapia__fundo {
+  position: absolute;
+  inset: 0;
+  background: #ffffff03;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* A caixa: 353 px, com 20 px de cada lado na tela de 393 px. */
+.pop-up-terapia__caixa {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(353px, calc(100% - 40px));
+  padding: 16px;
+  border: 2px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  box-shadow: var(--sombra-pop-up);
+}
+
+.pop-up-terapia__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pop-up-terapia__titulo {
+  margin: 0;
+  color: var(--texto-principal);
+  font: var(--tipo-titulo-pequeno);
+}
+
+/* O X tem 24 px, como no Figma, numa área de toque de 44 px. */
+.pop-up-terapia__fechar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Figma: "Type Here", 148 px de altura. */
+.pop-up-terapia__campo {
+  box-sizing: border-box;
+  width: 100%;
+  height: 148px;
+  padding: 8px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 9px;
+  background: none;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+  resize: none;
+}
+
+.pop-up-terapia__campo::placeholder {
+  color: var(--texto-secundario);
+}
+
+.pop-up-terapia__humor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pop-up-terapia__legenda {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}
+
+.pop-up-terapia__humores {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Cada humor: ponto colorido e número (nunca só a cor). Escolhido, ganha o fundo na cor do humor
+   a 22 %, como no Figma (Smart Animate, 0,3 s). */
+.pop-up-terapia__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+  transition: background-color 0.3s ease-out;
+}
+
+.pop-up-terapia__opcao[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--cor-do-humor) 22%, transparent);
+}
+
+.pop-up-terapia__ponto {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cor-do-humor);
+}
+
+/* Figma: "Button", verde, de ponta a ponta. */
+.pop-up-terapia__salvar {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--acao-primaria);
+  color: var(--texto-sobre-primaria);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+}
+
+@keyframes pop-up-terapia-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-up-terapia {
+    animation: none;
+  }
+
+  .pop-up-terapia__opcao {
+    transition: none;
+  }
+}

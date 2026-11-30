@@ -53,6 +53,26 @@ export function textoComTopicoTrocado(texto: string, inicioDoComando: number): s
   return texto.slice(0, troca.de) + troca.inserir + texto.slice(troca.ate)
 }
 
+/**
+ * O texto de hoje com o tópico do pop-up "Tópico de terapia" acrescentado no fim, como um momento
+ * novo com a hora atual, numa fileira só (regra do PRODUTO.md):
+ *   hora/14:32 humor/1 terapia(T)/ Texto do tópico
+ *   /terapia
+ * Sem humor, o humor/ não entra. Linhas em branco no meio do texto saem (elas fechariam o tópico).
+ * Devolve null se o texto do tópico estiver vazio.
+ */
+export function textoComTopicoNovo(texto: string, topico: string, humor: number | null, hora: string): string | null {
+  const linhas = topico
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim() !== '')
+  if (linhas.length === 0) return null
+  const comandos = [`hora/${hora}`, humor !== null ? `humor/${humor}` : null, 'terapia(T)/'].filter(Boolean).join(' ')
+  const momento = [`${comandos} ${linhas[0].trim()}`, ...linhas.slice(1), '/terapia'].join('\n')
+  if (texto.trim() === '') return momento
+  return `${texto.replace(/\s+$/, '')}\n${momento}`
+}
+
 /** A data como aparece na lista: 29/11/26. */
 export function dataCurta(data: string): string {
   const [ano, mes, dia] = data.split('-')

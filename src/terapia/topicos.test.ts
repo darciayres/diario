@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dataCurta, textoComTopicoTrocado, topicosDeTodosOsDias, topicosDoDia } from './topicos.ts'
+import { dataCurta, textoComTopicoNovo, textoComTopicoTrocado, topicosDeTodosOsDias, topicosDoDia } from './topicos.ts'
 
 const HOJE = '2026-11-30'
 
@@ -37,6 +37,35 @@ describe('marcar e desmarcar pelo card', () => {
 
   it('se o comando saiu do lugar, não troca nada', () => {
     expect(textoComTopicoTrocado('Outro texto', 0)).toBeNull()
+  })
+})
+
+describe('tópico novo pelo pop-up', () => {
+  it('no fim do texto de hoje, com a hora atual, numa fileira só, e o /terapia embaixo', () => {
+    expect(textoComTopicoNovo('Acordei.', 'Me senti mal na reunião', 1, '14:32')).toBe(
+      'Acordei.\nhora/14:32 humor/1 terapia(T)/ Me senti mal na reunião\n/terapia',
+    )
+  })
+
+  it('sem humor, o humor/ não entra; num dia vazio, o momento é o texto todo', () => {
+    expect(textoComTopicoNovo('', 'Prazos', null, '09:05')).toBe('hora/09:05 terapia(T)/ Prazos\n/terapia')
+  })
+
+  it('várias linhas: as em branco saem (elas fechariam o tópico)', () => {
+    expect(textoComTopicoNovo('Oi.\n\n', 'Prazos\n\ndo trabalho  ', null, '09:05')).toBe(
+      'Oi.\nhora/09:05 terapia(T)/ Prazos\ndo trabalho\n/terapia',
+    )
+  })
+
+  it('texto vazio não salva', () => {
+    expect(textoComTopicoNovo('Oi.', '   \n ', 3, '09:05')).toBeNull()
+  })
+
+  it('o tópico novo é lido como um tópico aberto, com a hora e o humor do momento', () => {
+    const texto = textoComTopicoNovo('Acordei.', 'Prazos', 2, '14:32')!
+    expect(topicosDoDia('2026-11-30', texto, HOJE)).toEqual([
+      expect.objectContaining({ aberto: true, texto: 'Prazos', linha: 1 }),
+    ])
   })
 })
 

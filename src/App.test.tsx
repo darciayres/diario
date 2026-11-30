@@ -346,3 +346,54 @@ describe('Centralizadora (card Tópicos de terapia)', () => {
     expect(window.location.hash).toBe('#2026-10-19')
   })
 })
+
+describe('pop-up "Tópico de terapia"', () => {
+  const card = () => within(screen.getByRole('region', { name: 'Terapia' }))
+  const popUp = () => within(screen.getByRole('dialog', { name: 'Tópico de terapia' }))
+
+  async function abrirPopUp() {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Central' }))
+    await screen.findByRole('region', { name: 'Terapia' })
+    fireEvent.click(card().getByRole('button', { name: 'Novo Tópico' }))
+    return screen.getByRole('dialog', { name: 'Tópico de terapia' })
+  }
+
+  it('ao salvar, escreve no fim do texto de hoje, com a hora atual e o humor, e o tópico aparece em Abertos', async () => {
+    await salvarDia('2026-10-21', 'Acordei.')
+    await abrirPopUp()
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Texto do tópico' }), { target: { value: 'Prazos' } })
+    fireEvent.click(popUp().getByRole('button', { name: '2 · Mal' }))
+    expect(popUp().getByRole('button', { name: '2 · Mal' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await carregarDia('2026-10-21')).toBe('Acordei.\nhora/09:30 humor/2 terapia(T)/ Prazos\n/terapia')
+    expect(card().getByRole('button', { name: /Prazos/ })).toBeInTheDocument()
+  })
+
+  it('sem humor, o humor/ não entra; tocar de novo no humor desmarca', async () => {
+    await abrirPopUp()
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Texto do tópico' }), { target: { value: 'Família' } })
+    fireEvent.click(popUp().getByRole('button', { name: '4 · Bem' }))
+    fireEvent.click(popUp().getByRole('button', { name: '4 · Bem' }))
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await carregarDia('2026-10-21')).toBe('hora/09:30 terapia(T)/ Família\n/terapia')
+  })
+
+  it('com o texto vazio, Salvar não salva nem fecha', async () => {
+    await abrirPopUp()
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await act(async () => {})
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(await carregarDia('2026-10-21')).toBe('')
+  })
+
+  it('fecha pelo X sem escrever nada', async () => {
+    await abrirPopUp()
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Texto do tópico' }), { target: { value: 'Prazos' } })
+    fireEvent.click(popUp().getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await carregarDia('2026-10-21')).toBe('')
+  })
+})
