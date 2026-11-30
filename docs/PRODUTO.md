@@ -21,7 +21,7 @@ Cada dia é **um documento de texto livre**. Humor, hora, lembrete e assuntos pa
 - Os botões da barra de comandos são **atalhos**: só escrevem ou trocam comandos no texto. A pessoa sempre pode digitá-los à mão.
 - Quem quiser pode nunca usar comando nenhum e só escrever.
 - Na leitura, os comandos aparecem "polidos" (chips, cores, etiquetas). Ao editar, o comando volta a aparecer como texto.
-- **Pop-ups também são atalhos.** Quem não quer digitar comandos preenche só o conteúdo (título, nota, humor) num pop-up, e o app escreve o texto com os comandos no dia certo. Exemplo: a pessoa escreve "me senti mal na reunião" e toca no humor 1; o app escreve `humor/1` e `terapia(T)/ me senti mal na reunião /terapia` no texto de hoje.
+- **Pop-ups também são atalhos.** Quem não quer digitar comandos preenche só o conteúdo (texto, humor) num pop-up, e o app escreve o texto com os comandos no dia certo. Exemplo: a pessoa escreve "me senti mal na reunião" e toca no humor 1; o app escreve `hora/14:32 humor/1 terapia(T)/ me senti mal na reunião` no texto de hoje, com o `/terapia` na linha de baixo.
 
 ## Dados
 
@@ -119,17 +119,14 @@ Regras gerais:
 - **Tocar no texto** abre o dia do tópico, no momento em que ele começa.
 - Sem tópicos, o card mostra: "Ainda nada por aqui. Registre um tópico escrevendo terapia/ no seu dia." Nos Arquivos: "Nenhum tópico arquivado ainda."
 - A busca aparece no card, mas só funciona depois do MVP.
-- **Pelo pop-up "Tópico de terapia"** (título, nota e humor opcional), aberto pelo card Tópicos de terapia da Centralizadora, ao salvar, o app acrescenta ao fim do texto de hoje um momento novo *(formato proposto, a confirmar com o grupo)*:
+- **Pelo pop-up "Tópico de terapia"** (o texto do tópico e o humor, opcional), aberto pelo botão Novo Tópico do card Tópicos de terapia, ao salvar, o app acrescenta ao fim do texto de **hoje** um momento novo, com a **hora atual**, numa fileira só:
 
   ```
-  hora/14:32
-  humor/1
-  terapia(T)/ Título
-  Nota
+  hora/14:32 humor/1 terapia(T)/ Texto do tópico
   /terapia
   ```
 
-  Sem humor escolhido, a linha `humor/` não entra.
+  Sem humor escolhido, o `humor/` não entra. Com o texto vazio, o botão Salvar não salva. O pop-up abre esmaecendo (0,3 s), sobre a tela desfocada, e fecha pelo X, tocando fora dele ou ao salvar; fechar sem salvar não escreve nada. O tópico novo aparece em Abertos.
 
 ### Lembrete
 

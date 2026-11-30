@@ -116,7 +116,8 @@ Cada item precisa estar no Figma antes da tarefa que depende dele.
 - [x] Dia vazio com texto de exemplo (2.6)
 - [x] Tópico de terapia sendo escrito e já fechado (5.2 e 5.3): frame "Exemplo terapia" na página claude (CL)
 - [ ] Centralizadora do MVP: cards Tópicos de terapia e Calendário, com o botão de novo lembrete, sem Estatísticas (5.4 e 6.5)
-- [ ] Ajustes dos pop-ups de terapia e de lembrete, como pede a nota "ajustar pop-ups" no Figma (5.5 e 6.7)
+- [x] Pop-up de terapia sem título: variante "Terapia 2" do componente Pop-up - New (Terapia/Evento) (5.5)
+- [ ] Animações dos pop-ups, como pede a nota "ajustar pop-ups" no Figma (6.7; a 5.5 usa a do protótipo: esmaecer em 0,3 s)
 - [ ] Dia futuro vazio com a dica do `lembrete/` (6.2)
 - [ ] Lembrete em destaque no topo de Hoje e lembrete na leitura sem o comando (6.3)
 - [ ] Calendário em tela cheia (6.6)
@@ -126,7 +127,7 @@ Cada item precisa estar no Figma antes da tarefa que depende dele.
 
 ## Em aberto
 
-- **Formato do texto escrito pelos pop-ups:** há uma proposta no `PRODUTO.md`, a confirmar com o grupo antes das tarefas 5.5 e 6.7.
+- **Formato do texto escrito pelo pop-up de lembrete:** há uma proposta no `PRODUTO.md`, a confirmar com o grupo antes da tarefa 6.7. (O do pop-up de terapia já foi decidido.)
 - **Paleta dos humores:** a atual vale para o MVP, mas pode mudar.
 - **Visual do aviso de comando inválido (a rever):** sugestão provisória na página claude (CL) do Figma: o comando continua como texto, com fundo `aviso/fundo` e ícone de alerta, e um balão com o motivo e como corrigir aparece quando o cursor está no comando. O mesmo visual vale para o humor em dias futuros. O balão aparece acima do comando e cobre a linha de cima enquanto o cursor está nele; ver no celular se incomoda.
 - **Indicador de dia escrito na lista de dias:** a lista mostra todos os dias. Dá para colocar um indicador sutil de quais dias têm algo escrito e quais não têm (ainda não desenhado).
