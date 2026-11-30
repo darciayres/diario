@@ -85,12 +85,12 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 5.5 Pop-up "Tópico de terapia", aberto pelo card da Centralizadora: ao salvar, escreve o momento no texto de hoje, no formato do `PRODUTO.md`.
 
 ### Fase 6 — Calendário e lembretes
-- [ ] 6.1 Parser de `lembrete/`, com testes; botão de lembrete na barra, que só escreve `lembrete/` onde está o cursor; dica de uso do `lembrete/` vazio.
-- [ ] 6.2 Dia futuro vazio com a dica do `lembrete/`.
-- [ ] 6.3 Quando o dia chega, o lembrete aparece em destaque no topo de Hoje; na leitura, aparece sem o comando à mostra.
+- [ ] 6.1 Parser de `lembrete/`, com testes: o fechamento `/lembrete`, a hora do lembrete e o humor como texto dentro dele. No editor: dois Enters fecham o lembrete, o `hora/` digitado dentro vai para antes do `lembrete/` e o lembrete vai para o topo do texto. Botão de lembrete na barra (hoje e em dias futuros; nos futuros, só ele), que só escreve `lembrete/` onde está o cursor, e dica de uso do `lembrete/` vazio.
+- [ ] 6.2 Dia futuro vazio: abaixo do "Escreva aqui...", o texto sobre os lembretes, no mesmo estilo.
+- [ ] 6.3 Na tela, ao ler e ao escrever: etiqueta "lembrete" com a hora do lembrete na fileira e a linha no lugar do `/lembrete`.
 - [ ] 6.4 Marca de lembrete na faixa da semana.
 - [ ] 6.5 Card Calendário na Centralizadora: o mês com os pontinhos de humor de cada dia (mesma regra da faixa da semana), a marca de lembrete e o dia de hoje destacado; setas para trocar de mês; tocar num dia abre esse dia.
-- [ ] 6.6 Calendário em tela cheia, aberto por "ver calendário" no card e por "Ver calendário" na barra lateral.
+- [ ] 6.6 *(adiada: o grupo pensa depois)* Calendário em tela cheia, aberto por "ver calendário" no card e por "Ver calendário" na barra lateral.
 - [ ] 6.7 Pop-up "Novo lembrete", aberto pela Centralizadora e pelo botão de lembrete da barra lateral: ao salvar, escreve o lembrete no dia escolhido, no formato do `PRODUTO.md`.
 
 ### Fase 7 — Boas-vindas
@@ -115,12 +115,12 @@ Cada item precisa estar no Figma antes da tarefa que depende dele.
 - [x] Aviso de comando inválido (tarefa 2.5): sugestão provisória na página claude (CL) do Figma
 - [x] Dia vazio com texto de exemplo (2.6)
 - [x] Tópico de terapia sendo escrito e já fechado (5.2 e 5.3): frame "Exemplo terapia" na página claude (CL)
-- [ ] Centralizadora do MVP: cards Tópicos de terapia e Calendário, com o botão de novo lembrete, sem Estatísticas (5.4 e 6.5)
+- [x] Centralizadora do MVP: a tela "V2 TELA | Centralizadora", sem Estatísticas (5.4 e 6.5)
 - [x] Pop-up de terapia sem título: variante "Terapia 2" do componente Pop-up - New (Terapia/Evento) (5.5)
 - [ ] Animações dos pop-ups, como pede a nota "ajustar pop-ups" no Figma (6.7; a 5.5 usa a do protótipo: esmaecer em 0,3 s)
-- [ ] Dia futuro vazio com a dica do `lembrete/` (6.2)
-- [ ] Lembrete em destaque no topo de Hoje e lembrete na leitura sem o comando (6.3)
-- [ ] Calendário em tela cheia (6.6)
+- [x] Dia futuro vazio com o texto sobre os lembretes, no mesmo estilo do "Escreva aqui..." (6.2)
+- [x] Lembrete na tela: quadro "Exemplo lembretes" na página claude (CL) e componente "Tag - Lembrete" (6.3)
+- [ ] Calendário em tela cheia (6.6, adiado)
 - [x] Boas-vindas e guia "Quero saber mais": página claude (CL) (7.1 e 7.2)
 - [x] Configurações e tela "Em breve": página claude (CL) (8.1 e 8.5)
 - [ ] Telas Sobre e privacidade e Instalar o app (8.2 e 8.3)
