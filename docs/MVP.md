@@ -11,6 +11,7 @@ Uma primeira versão do Diário **publicada num endereço da internet**, em que 
 - anotar **assuntos para a terapia**, digitando ou pelo pop-up, e vê-los no card da Centralizadora;
 - deixar **lembretes** em dias futuros, digitando ou pelo pop-up, e vê-los em destaque quando o dia chega;
 - ler e editar outros dias pela **barra lateral**;
+- ver o mês no **calendário**, com o humor de cada dia;
 - fechar o app, abrir de novo e o texto continuar lá.
 
 Sem prazo definido: o grupo avança no ritmo possível, fase por fase.
@@ -35,10 +36,13 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 | Outro dia (futuro) | Escrevendo | [V2 TELA \| Diário Escritor Futuro](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=988-16509) |
 | Outro dia (futuro) | Lendo | [V2 TELA \| Diário Leitor futuro](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=988-15901) |
 | Barra lateral | Aberta | [Componente Sidebar](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=961-17734) |
-| Centralizadora | Card Tópicos de terapia | [V2 TELA \| Centralizadora](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=988-11390) |
+| Centralizadora | Cards Tópicos de terapia e Calendário | [V2 TELA \| Centralizadora](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=988-11390) |
 | Pop-up | Tópico de terapia | [Pop-up Terapia](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=893-10793) |
 | Pop-up | Novo lembrete | [Pop-up lembrete](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=893-10796) |
-| Boas-vindas | Primeira abertura | [Entrada 1 (PG ROBERTO)](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=352-1882) |
+| Boas-vindas | 5 telas, página claude (CL) | [Onboarding / 1 Bem-vindo](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=1053-334) |
+| Guia | Quero saber mais, página claude (CL) | [Guia / Quero saber mais](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=1056-421) |
+| Configurações | Lista, página claude (CL) | [Configurações](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=1036-933) |
+| Configurações | Em breve, página claude (CL) | [Configurações / Bloqueio (em breve)](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=1039-344) |
 
 **Componentes:** ficam na seção [Componentes em uso](https://www.figma.com/design/rXmMMfGfCaPHqB6IY958T3/DINT2-AV02?node-id=976-6160) da mesma página. Os principais: Título Dia, Bloco, Hora, Humor, Tag - Tópico de Terapia, command bar, humor_pop-up, toggle ler,escrever V3, Sidebar, Lista de dias (Sidebar), carrosel calendário, Terapia, Pop-up - New (Terapia/Evento), Time Set e Tábua de Humor - Popup Terapia.
 
@@ -67,7 +71,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 3.1 Botão de ler/escrever e modo leitura, com os comandos "polidos". No celular, fechar o teclado leva à leitura e tocar no texto volta à escrita.
 
 ### Fase 4 — Barra lateral e outros dias
-- [x] 4.1 Barra lateral abre e fecha pelo botão, com tudo o que está no Figma. O que o MVP ainda não prevê (Central até a 5.4, novo lembrete até a 6.5, busca, Ver calendário e Configurações) aparece, mas não faz nada: o MVP mostra o design o máximo possível.
+- [x] 4.1 Barra lateral abre e fecha pelo botão, com tudo o que está no Figma. O que o MVP ainda não prevê (Central até a 5.4, novo lembrete até a 6.7, busca, Ver calendário e Configurações) aparece, mas não faz nada: o MVP mostra o design o máximo possível.
 - [x] 4.2 Lista dos últimos 30 dias, do mais novo para o mais antigo (a regra geral, até o primeiro dia escrito, fica para depois do MVP); tocar no nome de um dia abre esse dia, a setinha mostra os horários dele e tocar num horário abre o dia nesse momento.
 - [x] 4.3 Faixa da semana em carrossel (arrastando, vai para outras semanas), com os pontinhos de humor; abrir dias passados e futuros por ela.
 - [x] 4.4 Título do dia com "Ontem", "Daqui a 3 dias" e assim por diante.
@@ -77,21 +81,32 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 5.1 Parser de `terapia/`, com testes.
 - [x] 5.2 No editor: `terapia/` digitado vira `terapia(T)/`, fechamento com dois Enters, dica de uso do `terapia/` e botão de terapia na barra (depois da hora e do humor), que só escreve `terapia/` onde está o cursor.
 - [x] 5.3 Na tela, ao ler e ao escrever: etiqueta "Tópico de terapia" com o círculo (vazio para T, com check para F), a linha no lugar do `/terapia` e o texto do tópico concluído na cor secundária. Tocar no círculo marca e desmarca o tópico.
-- [ ] 5.4 Centralizadora com o card Tópicos de terapia: lista dos abertos e marcar como concluído (vira `terapia(F)/`). Abre pelo botão Central da barra lateral.
+- [ ] 5.4 Centralizadora com o card Tópicos de terapia: lista dos tópicos abertos e marcar como concluído (vira `terapia(F)/`). Abre pelo botão Central da barra lateral.
 - [ ] 5.5 Pop-up "Tópico de terapia", aberto pelo card da Centralizadora: ao salvar, escreve o momento no texto de hoje, no formato do `PRODUTO.md`.
 
-### Fase 6 — Lembrete
-- [ ] 6.1 Parser de `lembrete/`, com testes, e botão de lembrete na barra, que só escreve `lembrete/` onde está o cursor.
+### Fase 6 — Calendário e lembretes
+- [ ] 6.1 Parser de `lembrete/`, com testes; botão de lembrete na barra, que só escreve `lembrete/` onde está o cursor; dica de uso do `lembrete/` vazio.
 - [ ] 6.2 Dia futuro vazio com a dica do `lembrete/`.
-- [ ] 6.3 Quando o dia chega, o lembrete aparece em destaque no topo de Hoje.
+- [ ] 6.3 Quando o dia chega, o lembrete aparece em destaque no topo de Hoje; na leitura, aparece sem o comando à mostra.
 - [ ] 6.4 Marca de lembrete na faixa da semana.
-- [ ] 6.5 Pop-up "Novo lembrete", aberto pela Centralizadora e pelo botão de lembrete da barra lateral: ao salvar, escreve o lembrete no dia escolhido, no formato do `PRODUTO.md`.
+- [ ] 6.5 Card Calendário na Centralizadora: o mês com os pontinhos de humor de cada dia (mesma regra da faixa da semana), a marca de lembrete e o dia de hoje destacado; setas para trocar de mês; tocar num dia abre esse dia.
+- [ ] 6.6 Calendário em tela cheia, aberto por "ver calendário" no card e por "Ver calendário" na barra lateral.
+- [ ] 6.7 Pop-up "Novo lembrete", aberto pela Centralizadora e pelo botão de lembrete da barra lateral: ao salvar, escreve o lembrete no dia escolhido, no formato do `PRODUTO.md`.
 
-### Fase 7 — Fechamento
-- [ ] 7.1 Boas-vindas na primeira abertura.
-- [ ] 7.2 Tela Sobre e privacidade (repositório, licença, sem criptografia, dados só no aparelho).
-- [ ] 7.3 App instalável e funcionando sem internet.
-- [ ] 7.4 README atualizado e versão final publicada.
+### Fase 7 — Boas-vindas
+- [ ] 7.1 Boas-vindas na primeira abertura, com 5 telas (Bem-vindo, Tudo é texto, Seu dia em momentos, Seus dados ficam com você, Tudo pronto), "Próximo", "Pular" e pontinhos de progresso. "Pular" leva para Tudo pronto; "Começar" abre Hoje com o texto de exemplo.
+- [ ] 7.2 Guia "Quero saber mais", aberto pela tela Tudo pronto: índice e os assuntos do que já existe no app (comandos, tópicos de terapia, lembretes, navegar pelos dias e instalar o app). O assunto Estatísticas fica escondido até existir.
+
+### Fase 8 — Configurações
+- [ ] 8.1 Tela Configurações, aberta pelo botão da barra lateral, com as 8 abas do Figma em 3 grupos.
+- [ ] 8.2 Sobre e privacidade: repositório, licença, sem criptografia, dados só no aparelho e o aviso de que limpar os dados do navegador apaga o diário.
+- [ ] 8.3 Instalar o app: passo a passo para computador, Android e iPhone.
+- [ ] 8.4 Como usar os comandos: abre o guia da tarefa 7.2.
+- [ ] 8.5 Cópia de segurança, Excluir dados, Bloqueio, Lembrete diário e Aparência abrem uma tela "Em breve".
+
+### Fase 9 — Fechamento
+- [ ] 9.1 App instalável e funcionando sem internet.
+- [ ] 9.2 README atualizado e versão final publicada.
 
 ## Falta desenhar no Figma
 
@@ -100,21 +115,24 @@ Cada item precisa estar no Figma antes da tarefa que depende dele.
 - [x] Aviso de comando inválido (tarefa 2.5): sugestão provisória na página claude (CL) do Figma
 - [x] Dia vazio com texto de exemplo (2.6)
 - [x] Tópico de terapia sendo escrito e já fechado (5.2 e 5.3): frame "Exemplo terapia" na página claude (CL)
-- [ ] Centralizadora do MVP, só com o card Tópicos de terapia e o botão de novo lembrete (5.4)
-- [ ] Ajustes dos pop-ups de terapia e de lembrete, como pede a nota "ajustar pop-ups" no Figma (5.5 e 6.5)
+- [ ] Centralizadora do MVP: cards Tópicos de terapia e Calendário, com o botão de novo lembrete, sem Estatísticas (5.4 e 6.5)
+- [ ] Ajustes dos pop-ups de terapia e de lembrete, como pede a nota "ajustar pop-ups" no Figma (5.5 e 6.7)
 - [ ] Dia futuro vazio com a dica do `lembrete/` (6.2)
 - [ ] Lembrete em destaque no topo de Hoje e lembrete na leitura sem o comando (6.3)
-- [ ] Boas-vindas trazida para a Mobile Prototype e tela Sobre (7.1 e 7.2)
+- [ ] Calendário em tela cheia (6.6)
+- [x] Boas-vindas e guia "Quero saber mais": página claude (CL) (7.1 e 7.2)
+- [x] Configurações e tela "Em breve": página claude (CL) (8.1 e 8.5)
+- [ ] Telas Sobre e privacidade e Instalar o app (8.2 e 8.3)
 
 ## Em aberto
 
-- **Formato do texto escrito pelos pop-ups:** há uma proposta no `PRODUTO.md`, a confirmar com o grupo antes das tarefas 5.5 e 6.5.
+- **Formato do texto escrito pelos pop-ups:** há uma proposta no `PRODUTO.md`, a confirmar com o grupo antes das tarefas 5.5 e 6.7.
 - **Paleta dos humores:** a atual vale para o MVP, mas pode mudar.
 - **Visual do aviso de comando inválido (a rever):** sugestão provisória na página claude (CL) do Figma: o comando continua como texto, com fundo `aviso/fundo` e ícone de alerta, e um balão com o motivo e como corrigir aparece quando o cursor está no comando. O mesmo visual vale para o humor em dias futuros. O balão aparece acima do comando e cobre a linha de cima enquanto o cursor está nele; ver no celular se incomoda.
 - **Indicador de dia escrito na lista de dias:** a lista mostra todos os dias. Dá para colocar um indicador sutil de quais dias têm algo escrito e quais não têm (ainda não desenhado).
 
 ## Fora do MVP
 
-Sentimentos, apelido do dia, calendário mensal, estatísticas e Marcos, busca, configurações (exportar e importar, tema escuro, bloqueio por PIN, lembrete para escrever), notificações e versão desktop.
+Sentimentos, apelido do dia, estatísticas e Marcos, busca, as funções das abas de Configurações que ficam "Em breve" (cópia de segurança, excluir dados, bloqueio, lembrete diário e tema escuro), notificações e versão desktop.
 
 **Observação sobre exportar e importar:** não é foco agora, mas sem isso, limpar os dados do navegador apaga o diário. A tela Sobre deve avisar isso, e o assunto volta depois do MVP.

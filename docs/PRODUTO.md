@@ -148,8 +148,11 @@ Regras gerais:
   - de 7 dias até um mês, em semanas e dias: "Quarta-feira, daqui a uma semana", "Sábado, daqui a uma semana e 3 dias", "Terça-feira, há 2 semanas e um dia";
   - a partir de um mês, só em meses: "Segunda-feira, há um mês", "Sexta-feira, daqui a 3 meses";
   - a partir de um ano, só em anos: "Domingo, há um ano", "Quinta-feira, há 2 anos".
-- **Centralizadora:** uma tela de cards, aberta pelo botão Central. Os cards são Tópicos de terapia, Calendário e Estatísticas. No MVP entra só o card de Tópicos de terapia, com o botão de novo lembrete.
-- Ao abrir o app, o dia de hoje aparece direto, no modo ler, sem telas no meio.
+- **Centralizadora:** uma tela de cards, aberta pelo botão Central. Os cards são Tópicos de terapia, Calendário e Estatísticas. No MVP entram Tópicos de terapia e Calendário, com o botão de novo lembrete; Estatísticas fica para depois.
+- **Calendário:** o mês, de segunda a domingo. Cada dia mostra um pontinho por humor, na cor do humor e na ordem do texto, com a mesma regra da faixa da semana (até 3 pontinhos e um **+** se houver mais), sobre a célula neutra. A marca no canto mostra que o dia tem lembrete, e hoje fica destacado. Setas trocam o mês, e tocar num dia abre esse dia. Aparece como card na Centralizadora e em tela cheia, por "ver calendário".
+- Ao abrir o app, o dia de hoje aparece direto, no modo ler, sem telas no meio (a exceção é a primeira abertura, com as Boas-vindas).
+- **Boas-vindas:** só na primeira abertura, 5 telas com "Próximo", "Pular" e pontinhos de progresso, terminando em "Tudo pronto". Ali, "Começar" abre Hoje com o texto de exemplo, e "Quero saber mais" abre um guia com um assunto por função do app. O mesmo guia fica em Configurações › Como usar os comandos.
+- **Configurações:** aberta pelo botão da barra lateral, com as abas em 3 grupos: Seus dados (Cópia de segurança, Excluir dados), Proteção e rotina (Bloqueio, Lembrete diário, Aparência) e Ajuda (Como usar os comandos, Instalar o app, Sobre e privacidade). Aba de função que ainda não existe abre uma tela "Em breve".
 - Cada dia tem dois modos: **escrever** (Escritor) e **ler** (Leitor). Eles se alternam pelo botão no topo e também:
   - **tocar no texto** passa para o modo escrever, com o cursor onde a pessoa tocou (no celular, o teclado sobe);
   - no celular, **fechar o teclado** passa para o modo ler.
