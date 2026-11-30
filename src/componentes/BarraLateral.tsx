@@ -2,13 +2,16 @@
 // esquerdo e fecha pelo mesmo botão ou tocando fora dela. Animação do Figma (Smart Animate,
 // ease-out, 0,3 s): o painel aparece esmaecendo e o botão desliza até a borda dele.
 //
-// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (Central até a tarefa 5.4,
-// novo lembrete até a 6.5, busca, Ver calendário e Configurações) aparece, mas não faz nada.
+// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (novo lembrete até a 6.7, busca,
+// Ver calendário e Configurações) aparece, mas não faz nada.
+// O botão do topo leva à Centralizadora ("Central"); nela, ele vira "Diário" e volta ao dia
+// (Figma: variantes type=central e type=diário).
 // A faixa da semana fica em FaixaDaSemana, e a lista de dias em ListaDeDias.
 import { useEffect } from 'react'
 import iconeNovoLembrete from '../assets/icones/alarm_add.svg'
 import iconeCentral from '../assets/icones/dataset.svg'
 import iconeEspaco from '../assets/icones/dataset_vazio.svg'
+import iconeDiario from '../assets/icones/mode_edit.svg'
 import iconeBusca from '../assets/icones/search.svg'
 import iconeConfiguracoes from '../assets/icones/settings.svg'
 import iconeBarraLateral from '../assets/icones/view_sidebar.svg'
@@ -27,12 +30,28 @@ type Props = {
   diaAberto: string
   /** Abre um dia (AAAA-MM-DD); com `hora`, já no momento desse horário. */
   aoAbrirDia: (data: string, hora?: string) => void
+  /** true com a Centralizadora aberta: o botão do topo vira "Diário". */
+  naCentral?: boolean
+  /** Abre a Centralizadora. */
+  aoAbrirCentral?: () => void
+  /** Sai da Centralizadora e volta ao dia aberto antes. */
+  aoVoltarAoDiario?: () => void
 }
 
 // Botões que aparecem como no Figma, mas ainda não fazem nada no MVP.
 const semAcao = { 'aria-disabled': true, onClick: () => {} } as const
 
-export function BarraLateral({ aberta, aoAbrir, aoFechar, hoje, diaAberto, aoAbrirDia }: Props) {
+export function BarraLateral({
+  aberta,
+  aoAbrir,
+  aoFechar,
+  hoje,
+  diaAberto,
+  aoAbrirDia,
+  naCentral = false,
+  aoAbrirCentral,
+  aoVoltarAoDiario,
+}: Props) {
   // A mesma altura da tela do dia: a tela inteira, sem contar o teclado.
   const alturaSemTeclado = useAlturaSemTeclado()
 
@@ -55,9 +74,13 @@ export function BarraLateral({ aberta, aoAbrir, aoFechar, hoje, diaAberto, aoAbr
       <nav className="barra-lateral__painel" aria-label="Barra lateral" inert={!aberta}>
         <div className="barra-lateral__conteudo">
           <div className="barra-lateral__topo">
-            <button type="button" className="barra-lateral__botao-grande" {...semAcao}>
-              <img src={iconeCentral} alt="" width={24} height={24} />
-              <span>Central</span>
+            <button
+              type="button"
+              className="barra-lateral__botao-grande"
+              onClick={naCentral ? aoVoltarAoDiario : aoAbrirCentral}
+            >
+              <img src={naCentral ? iconeDiario : iconeCentral} alt="" width={24} height={24} />
+              <span>{naCentral ? 'Diário' : 'Central'}</span>
               <img src={iconeEspaco} alt="" width={24} height={24} />
             </button>
 

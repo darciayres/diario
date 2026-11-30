@@ -1,0 +1,42 @@
+/* Centralizadora: a tela inteira, com a área dos cards rolando por dentro (como a tela do dia).
+   O botão da barra lateral fica por cima, no canto superior esquerdo. */
+.central {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.central__rolagem {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Os cards começam abaixo do botão da barra lateral (no Figma, em y = 120 contando a faixa do
+   relógio), com 20 px de cada lado. Embaixo, espaço para o aviso "Tópico arquivado". */
+.central__coluna {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 393px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 76px) 20px calc(env(safe-area-inset-bottom) + 96px);
+}
+
+/* O título da tela é só para leitores de tela: no Figma, a Centralizadora não tem título à vista. */
+.central__titulo-escondido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.central__aviso {
+  margin: 0;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}

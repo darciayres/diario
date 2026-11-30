@@ -166,7 +166,8 @@ export function Dia({ data, hoje, irParaHora }: Props) {
   const ultimoPedidoDeHora = useRef<IrParaHora | undefined>(undefined)
   useEffect(() => {
     if (fase !== 'pronto' || !irParaHora || ultimoPedidoDeHora.current === irParaHora) return
-    const linha = parse(texto, { diaFuturo }).blocos.find((b) => b.hora === irParaHora.hora)?.linhaInicial
+    const linha =
+      irParaHora.linha ?? parse(texto, { diaFuturo }).blocos.find((b) => b.hora === irParaHora.hora)?.linhaInicial
     if (linha === undefined) return
     // Espera o editor aparecer na tela para medir onde fica a linha.
     const quadro = requestAnimationFrame(() => {
@@ -266,7 +267,7 @@ export function Dia({ data, hoje, irParaHora }: Props) {
       </div>
 
       {/* Preso no pé da tela, como o botão do topo. No modo escrever, o teclado cobre ele.
-          Provisório até a tela Sobre (tarefa 7.2). */}
+          Provisório até a tela Sobre (tarefa 8.2). */}
       <p className="dia__privacidade">Seus textos ficam só neste aparelho, sem criptografia.</p>
 
       {/* Fica por cima da área que rola: o texto passa por baixo do botão. */}

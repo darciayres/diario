@@ -55,6 +55,16 @@ export async function carregarDias(datas: readonly string[]): Promise<Record<str
   }
 }
 
+/** Lê todos os dias guardados (ex.: para juntar os tópicos de terapia). Se o navegador não deixar ler, dá erro. */
+export async function carregarTodosOsDias(): Promise<RegistroDia[]> {
+  const banco = await abrirBanco()
+  try {
+    return await banco.getAll('dias')
+  } finally {
+    banco.close()
+  }
+}
+
 /** Salva o texto do dia. Devolve false se o navegador recusar (armazenamento cheio, bloqueado etc.). */
 export async function salvarDia(data: string, texto: string): Promise<boolean> {
   // Uma data mal formada criaria um "dia" fantasma; melhor recusar.

@@ -64,7 +64,7 @@ describe('barra lateral', () => {
 
   it('mostra o que está no Figma; o que o MVP ainda não prevê não faz nada', async () => {
     await abrirBarra()
-    for (const nome of ['Central', 'Ver calendário', 'Novo lembrete', 'Configurações']) {
+    for (const nome of ['Ver calendário', 'Novo lembrete', 'Configurações']) {
       const item = barra().getByRole('button', { name: nome })
       expect(item).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(item)
@@ -271,5 +271,78 @@ describe('dia passado', () => {
     })
     expect(vista.state.doc.toString()).toBe('humor/3\nDormi mal.')
     await waitFor(async () => expect(await carregarDia('2026-10-20')).toBe('humor/3\nDormi mal.'))
+  })
+})
+
+describe('Centralizadora (card Tópicos de terapia)', () => {
+  const card = () => within(screen.getByRole('region', { name: 'Terapia' }))
+  const textosDaLista = () =>
+    card()
+      .queryAllByRole('listitem')
+      .map((li) => li.textContent)
+
+  async function abrirCentral() {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Central' }))
+    return screen.findByRole('region', { name: 'Terapia' })
+  }
+
+  it('abre pelo botão Central, e o botão vira Diário, que volta ao dia', async () => {
+    await abrirCentral()
+    expect(window.location.hash).toBe('#central')
+    expect(screen.queryByRole('textbox', { name: 'Texto do dia' })).not.toBeInTheDocument()
+    fireEvent.click(botaoDaBarra())
+    fireEvent.click(barra().getByRole('button', { name: 'Diário' }))
+    expect(await acharEditor()).toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+    expect(barra().getByRole('button', { name: 'Central' })).toBeInTheDocument()
+  })
+
+  it('sem tópicos, o card mostra a dica do terapia/', async () => {
+    await abrirCentral()
+    expect(
+      await card().findByText('Ainda nada por aqui. Registre um tópico escrevendo terapia/ no seu dia.'),
+    ).toBeInTheDocument()
+    fireEvent.click(card().getByRole('tab', { name: 'Arquivos' }))
+    expect(card().getByText('Nenhum tópico arquivado ainda.')).toBeInTheDocument()
+  })
+
+  it('lista os abertos e os arquivados de todos os dias, o mais novo em cima', async () => {
+    await salvarDia('2026-10-19', 'terapia(T)/ Prazos\n/terapia\nhora/15:00 terapia(F)/ Sono')
+    await salvarDia('2026-10-20', 'terapia(T)/ Família')
+    await abrirCentral()
+    await waitFor(() => expect(textosDaLista()).toEqual(['Família| 20/10/26', 'Prazos| 19/10/26']))
+    fireEvent.click(card().getByRole('tab', { name: 'Arquivos' }))
+    expect(textosDaLista()).toEqual(['Sono| 19/10/26'])
+  })
+
+  it('tocar no círculo arquiva o tópico (T vira F); Desfazer devolve', async () => {
+    await salvarDia('2026-10-20', 'Manhã.\nterapia(T)/ Família')
+    await abrirCentral()
+    fireEvent.click(await card().findByRole('checkbox', { name: 'Falado na terapia: Família' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Tópico arquivado')
+    expect(await carregarDia('2026-10-20')).toBe('Manhã.\nterapia(F)/ Família')
+    await waitFor(() => expect(textosDaLista()).toEqual([]))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Desfazer' }))
+    await waitFor(() => expect(textosDaLista()).toEqual(['Família| 20/10/26']))
+    expect(await carregarDia('2026-10-20')).toBe('Manhã.\nterapia(T)/ Família')
+  })
+
+  it('nos Arquivos, tocar no círculo devolve o tópico para Abertos', async () => {
+    await salvarDia('2026-10-20', 'terapia(F)/ Família')
+    await abrirCentral()
+    fireEvent.click(card().getByRole('tab', { name: 'Arquivos' }))
+    fireEvent.click(await card().findByRole('checkbox', { name: 'Falado na terapia: Família' }))
+    await waitFor(async () => expect(await carregarDia('2026-10-20')).toBe('terapia(T)/ Família'))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('tocar no texto abre o dia do tópico', async () => {
+    await salvarDia('2026-10-19', 'Manhã.\nterapia(T)/ Prazos')
+    await abrirCentral()
+    fireEvent.click(await card().findByRole('button', { name: /Prazos/ }))
+    expect(await acharEditor()).toBeInTheDocument()
+    expect(window.location.hash).toBe('#2026-10-19')
   })
 })

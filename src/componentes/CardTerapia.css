@@ -1,0 +1,264 @@
+/* Card Tópicos de terapia (Figma: componente "Terapia"). 353 px de largura, como a coluna. */
+.card-terapia {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card-terapia__titulo {
+  margin: 0;
+  padding: 0 16px;
+  color: var(--texto-principal);
+  font: var(--tipo-titulo-medio);
+}
+
+.card-terapia__controles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Abas Abertos e Arquivos (Figma: "toggle arquivo, abertos"). O marcador verde desliza até a aba escolhida. */
+.card-terapia__abas {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  gap: 4px;
+  padding: 5px 6px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 24px;
+  background: var(--fundo-superficie);
+}
+
+.card-terapia__marcador {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 6px;
+  width: calc((100% - 12px - 4px) / 2);
+  border-radius: 20px;
+  background: var(--acao-primaria);
+  transition: transform 0.2s ease-out;
+}
+
+.card-terapia__marcador--arquivos {
+  transform: translateX(calc(100% + 4px));
+}
+
+.card-terapia__aba {
+  position: relative;
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--acao-primaria);
+  font: var(--tipo-corpo-medio);
+  cursor: pointer;
+  transition: color 0.2s ease-out;
+}
+
+.card-terapia__aba[aria-selected='true'] {
+  color: var(--texto-sobre-primaria);
+}
+
+/* Busca (Figma: "Search"). Ainda não faz nada no MVP. */
+.card-terapia__busca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 16px;
+  background: var(--fundo-superficie);
+  color: var(--texto-secundario);
+  font: var(--tipo-corpo-xpequeno);
+}
+
+.card-terapia__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* A lista rola por dentro do card, com a altura do Figma. */
+.card-terapia__lista {
+  box-sizing: border-box;
+  height: 268px;
+  padding: 8px 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card-terapia__lista ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada item: o círculo e o texto, com a divisória embaixo. Ao sair, esmaece e encolhe
+   (a altura vai até 0, como os horários da lista de dias). */
+.card-terapia__item {
+  display: grid;
+  grid-template-rows: 1fr;
+  border-bottom: 1px solid var(--borda-padrao);
+  transition:
+    grid-template-rows 0.2s ease-in,
+    opacity 0.2s ease-in;
+}
+
+.card-terapia__item--saindo {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.card-terapia__linha {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* O círculo tem 20 px, como no Figma, numa área de toque de 44 px. A margem negativa deixa
+   o círculo no mesmo lugar do Figma (8 px depois da borda interna do card). */
+.card-terapia__circulo {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* O texto em até duas linhas; o que não cabe termina em "...", antes do "| 29/11/26". */
+.card-terapia__abrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A data fica no fim da última linha do texto. */
+.card-terapia__conteudo {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.card-terapia__texto {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.card-terapia__data {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Nos Arquivos, o texto e a data ficam riscados. */
+.card-terapia__item--concluido .card-terapia__texto,
+.card-terapia__item--concluido .card-terapia__data {
+  text-decoration: line-through;
+}
+
+.card-terapia__vazio {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--texto-secundario);
+  font: var(--tipo-corpo-pequeno);
+}
+
+/* Botão Novo Tópico (Figma: "Button"). */
+.card-terapia__novo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  color: var(--acao-primaria);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+}
+
+/* Aviso "Tópico arquivado", com Desfazer, preso embaixo na tela. Usa a superfície, a borda e a
+   sombra dos outros cards (ainda não está desenhado no Figma). */
+.card-terapia__aviso {
+  position: fixed;
+  z-index: 10;
+  right: 20px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 20px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 353px;
+  margin: 0 auto;
+  padding: 0 0 0 16px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  background: var(--fundo-superficie);
+  box-shadow: var(--sombra-barra);
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+  animation: card-terapia-aviso 0.2s ease-out;
+}
+
+.card-terapia__desfazer {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--acao-primaria);
+  font: var(--tipo-corpo-pequeno);
+  cursor: pointer;
+}
+
+@keyframes card-terapia-aviso {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-terapia__marcador,
+  .card-terapia__aba,
+  .card-terapia__item {
+    transition: none;
+  }
+
+  .card-terapia__aviso {
+    animation: none;
+  }
+}
