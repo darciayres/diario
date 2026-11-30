@@ -198,8 +198,9 @@ class EtiquetasWidget extends WidgetType {
   }
 
   toDOM() {
-    const fileira = document.createElement('span')
-    // Com texto depois do terapia/ na mesma linha, a fileira ocupa a linha toda e o texto vai para baixo.
+    // Com texto depois do terapia/ na mesma linha, a fileira vira uma faixa própria acima da linha
+    // (um bloco), e o texto fica sozinho na linha dele: assim o cursor tem só a altura do texto.
+    const fileira = document.createElement(this.textoAbaixo ? 'div' : 'span')
     fileira.className = this.textoAbaixo ? 'etiquetas etiquetas--texto-abaixo' : 'etiquetas'
     if (this.hora !== null) {
       const hora = document.createElement('span')
@@ -280,7 +281,6 @@ class FimDaTerapiaWidget extends WidgetType {
 
 const destaque = Decoration.mark({ class: 'comando-ativo' })
 const linhaDeEtiquetas = Decoration.line({ class: 'linha-etiquetas' })
-const linhaComTextoAbaixo = Decoration.line({ class: 'linha-etiquetas-texto-abaixo' })
 const linhaDoFimDaTerapia = Decoration.line({ class: 'linha-fim-terapia' })
 const linhaConcluida = Decoration.line({ class: 'linha-terapia-concluida' })
 
@@ -299,17 +299,22 @@ function decorar(state: EditorState): DecorationSet {
       for (let n = t.linhaDe; n <= t.linhaAte; n++) decoracoes.push(linhaConcluida.range(state.doc.line(n + 1).from))
     } else {
       const linha = state.doc.lineAt(t.de)
-      const textoAbaixo = !t.linhaInteira && t.terapia !== null
+      if (!t.linhaInteira && t.terapia !== null) {
+        // Tópico com texto na mesma linha do terapia/: as etiquetas ficam numa faixa acima da linha,
+        // e os comandos (com os espaços antes do texto) somem da linha, que fica só com o texto.
+        const espaco = /^[ \t]*/.exec(state.doc.sliceString(t.ate, linha.to))![0].length
+        decoracoes.push(
+          Decoration.widget({
+            widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, true),
+            block: true,
+            side: -1,
+          }).range(linha.from),
+        )
+        decoracoes.push(Decoration.replace({}).range(linha.from, t.ate + espaco))
+        continue
+      }
       if (t.linhaInteira) decoracoes.push(linhaDeEtiquetas.range(linha.from))
-      if (textoAbaixo) decoracoes.push(linhaComTextoAbaixo.range(linha.from))
-      // O espaço entre o comando e o texto de baixo some junto, para o texto não começar recuado.
-      const espaco = textoAbaixo ? /^[ \t]*/.exec(state.doc.sliceString(t.ate, linha.to))![0].length : 0
-      decoracoes.push(
-        Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia, textoAbaixo) }).range(
-          t.de,
-          t.ate + espaco,
-        ),
-      )
+      decoracoes.push(Decoration.replace({ widget: new EtiquetasWidget(t.hora, t.humor, t.terapia) }).range(t.de, t.ate))
     }
   }
   return Decoration.set(decoracoes, true)
@@ -317,8 +322,14 @@ function decorar(state: EditorState): DecorationSet {
 
 type EtiquetaTocada = 'hora' | 'humor' | 'terapia' | null
 
+/**
+ * A fileira de etiquetas que começa em `inicio`. A faixa acima da linha (tópico com texto na mesma
+ * linha) fica no começo da linha, antes de eventuais espaços: também vale.
+ */
 function etiquetaQueComecaEm(texto: string, inicio: number, diaFuturo: boolean) {
-  const trecho = calcularTrechos(texto, [], diaFuturo).find((t) => t.tipo === 'etiqueta' && t.de === inicio)
+  const trecho = calcularTrechos(texto, [], diaFuturo).find(
+    (t) => t.tipo === 'etiqueta' && t.de >= inicio && /^[ \t]*$/.test(texto.slice(inicio, t.de)),
+  )
   return trecho && trecho.tipo === 'etiqueta' ? trecho : null
 }
 

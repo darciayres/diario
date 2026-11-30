@@ -17,18 +17,11 @@
   vertical-align: middle;
 }
 
-/* Tópico de terapia com o texto na mesma linha do comando: as etiquetas ficam numa fileira só delas
-   e o texto começa embaixo, com os mesmos 12 px de espaço da linha que só tem etiquetas. */
-.editor .linha-etiquetas-texto-abaixo {
-  padding-top: 12px;
-}
-
-/* Continua "em linha" (inline-flex) e ocupa a largura toda: assim o texto desce para a linha de
-   baixo sem que o marcador do cursor do CodeMirror, antes da fileira, crie uma linha vazia em cima. */
+/* Tópico de terapia com o texto na mesma linha do comando: as etiquetas ficam numa faixa própria,
+   acima da linha do texto, com os mesmos 12 px de espaço da linha que só tem etiquetas. */
 .etiquetas--texto-abaixo {
-  width: 100%;
-  margin-bottom: 12px;
-  vertical-align: top;
+  display: flex;
+  padding: 12px 0;
 }
 
 .etiqueta {
