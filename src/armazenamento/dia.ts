@@ -28,6 +28,8 @@ export function abrirBanco() {
  * para a tela não mostrar um dia em branco e acabar salvando por cima do texto de verdade.
  */
 export async function carregarDia(data: string): Promise<string> {
+  // Espera as gravações em andamento: assim a leitura sempre vê o texto mais novo.
+  await gravacoes
   const banco = await abrirBanco()
   try {
     const registro = await banco.get('dias', data)
@@ -65,8 +67,25 @@ export async function carregarTodosOsDias(): Promise<RegistroDia[]> {
   }
 }
 
+// As gravações entram numa fila, uma depois da outra, e as leituras de um dia esperam por elas.
+let gravacoes: Promise<unknown> = Promise.resolve()
+
+/** Nome do aviso que pede às telas abertas para salvar já o texto que ainda não salvaram. */
+export const AVISO_SALVAR_AGORA = 'diario:salvar-agora'
+
+/** Pede às telas abertas para salvar já o que ainda não salvaram (antes de outra parte do app mexer no dia). */
+export function pedirParaSalvarAgora() {
+  window.dispatchEvent(new Event(AVISO_SALVAR_AGORA))
+}
+
 /** Salva o texto do dia. Devolve false se o navegador recusar (armazenamento cheio, bloqueado etc.). */
-export async function salvarDia(data: string, texto: string): Promise<boolean> {
+export function salvarDia(data: string, texto: string): Promise<boolean> {
+  const vez = gravacoes.then(() => gravar(data, texto))
+  gravacoes = vez
+  return vez
+}
+
+async function gravar(data: string, texto: string): Promise<boolean> {
   // Uma data mal formada criaria um "dia" fantasma; melhor recusar.
   if (!FORMATO_DATA.test(data)) return false
   try {

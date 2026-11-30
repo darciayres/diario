@@ -26,12 +26,14 @@ type Props = {
   hoje: string
   /** Abre o dia (AAAA-MM-DD); com `linha`, já na linha onde o tópico começa. */
   aoAbrirDia: (data: string, linha?: number) => void
+  /** Abre o pop-up "Novo lembrete" (quem cuida dele é o App, porque a barra lateral também o abre). */
+  aoNovoLembrete?: () => void
 }
 
 const ERRO_DE_LEITURA = 'Não foi possível ler os dias deste aparelho. Tente recarregar a página.'
 const ERRO_AO_SALVAR = 'Não foi possível salvar. Tente de novo.'
 
-export function Central({ hoje, aoAbrirDia }: Props) {
+export function Central({ hoje, aoAbrirDia, aoNovoLembrete }: Props) {
   // O texto de cada dia guardado no aparelho (null enquanto lê).
   const [textos, setTextos] = useState<Record<string, string> | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -129,8 +131,7 @@ export function Central({ hoje, aoAbrirDia }: Props) {
           )}
           <div className="central__calendario">
             <CardCalendario hoje={hoje} resumos={resumos} aoAbrirDia={(data) => aoAbrirDia(data)} />
-            {/* Botão Novo Lembrete: abre o pop-up na tarefa 6.7. Por enquanto não faz nada. */}
-            <button type="button" className="central__novo-lembrete" aria-disabled="true" onClick={() => {}}>
+            <button type="button" className="central__novo-lembrete" onClick={aoNovoLembrete}>
               <img src={iconeNovoLembrete} alt="" width={22} height={22} />
               <span>Novo Lembrete</span>
             </button>

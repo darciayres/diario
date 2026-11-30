@@ -2,8 +2,8 @@
 // esquerdo e fecha pelo mesmo botão ou tocando fora dela. Animação do Figma (Smart Animate,
 // ease-out, 0,3 s): o painel aparece esmaecendo e o botão desliza até a borda dele.
 //
-// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (novo lembrete até a 6.7, busca,
-// Ver calendário e Configurações) aparece, mas não faz nada.
+// Tudo o que está no Figma aparece. O que o MVP ainda não prevê (busca, Ver calendário e
+// Configurações) aparece, mas não faz nada. O botão de novo lembrete abre o pop-up "Novo lembrete".
 // O botão do topo leva à Centralizadora ("Central"); nela, ele vira "Diário" e volta ao dia
 // (Figma: variantes type=central e type=diário).
 // A faixa da semana fica em FaixaDaSemana, e a lista de dias em ListaDeDias.
@@ -36,6 +36,8 @@ type Props = {
   aoAbrirCentral?: () => void
   /** Sai da Centralizadora e volta ao dia aberto antes. */
   aoVoltarAoDiario?: () => void
+  /** Abre o pop-up "Novo lembrete". */
+  aoNovoLembrete?: () => void
 }
 
 // Botões que aparecem como no Figma, mas ainda não fazem nada no MVP.
@@ -51,6 +53,7 @@ export function BarraLateral({
   naCentral = false,
   aoAbrirCentral,
   aoVoltarAoDiario,
+  aoNovoLembrete,
 }: Props) {
   // A mesma altura da tela do dia: a tela inteira, sem contar o teclado.
   const alturaSemTeclado = useAlturaSemTeclado()
@@ -90,7 +93,7 @@ export function BarraLateral({
                 <button type="button" className="barra-lateral__ver-calendario" {...semAcao}>
                   Ver calendário
                 </button>
-                <button type="button" className="barra-lateral__novo-lembrete" aria-label="Novo lembrete" {...semAcao}>
+                <button type="button" className="barra-lateral__novo-lembrete" aria-label="Novo lembrete" onClick={aoNovoLembrete}>
                   <img src={iconeNovoLembrete} alt="" width={22} height={22} />
                 </button>
               </div>

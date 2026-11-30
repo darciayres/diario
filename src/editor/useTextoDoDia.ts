@@ -1,6 +1,6 @@
 // Cuida do texto de um dia: lê do aparelho ao abrir e salva enquanto a pessoa escreve.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { carregarDia, salvarDia } from '../armazenamento/dia.ts'
+import { AVISO_SALVAR_AGORA, carregarDia, salvarDia } from '../armazenamento/dia.ts'
 
 /** Quanto tempo esperar depois da última tecla antes de salvar (em milissegundos). */
 export const ESPERA_PARA_SALVAR = 500
@@ -18,8 +18,6 @@ export function useTextoDoDia(data: string) {
   // Texto que ainda não foi salvo (null quando não há nada pendente).
   const pendente = useRef<string | null>(null)
   const temporizador = useRef<number | undefined>(undefined)
-  // Os salvamentos entram numa fila, para um texto antigo nunca terminar de salvar depois de um novo.
-  const fila = useRef<Promise<void>>(Promise.resolve())
 
   // Lê o dia. Enquanto não terminar, a tela não deixa escrever:
   // assim nunca se salva um texto vazio por cima de um dia que já tinha texto.
@@ -45,9 +43,9 @@ export function useTextoDoDia(data: string) {
     const aSalvar = pendente.current
     if (aSalvar === null) return
     pendente.current = null
-    fila.current = fila.current
-      .then(() => salvarDia(data, aSalvar))
-      .then((ok) => setFalhouSalvar(!ok))
+    // A gravação entra na hora na fila do armazenamento (um texto antigo nunca termina de salvar
+    // depois de um novo, e quem ler o dia em seguida espera por ela).
+    salvarDia(data, aSalvar).then((ok) => setFalhouSalvar(!ok))
   }, [data])
 
   // Salva na hora se a pessoa trocar de aba, fechar o app ou sair da tela.
@@ -57,9 +55,12 @@ export function useTextoDoDia(data: string) {
     }
     document.addEventListener('visibilitychange', aoEsconder)
     window.addEventListener('pagehide', salvarAgora)
+    // Outra parte do app vai mexer no texto do dia (ex.: o pop-up "Novo lembrete"): salva antes.
+    window.addEventListener(AVISO_SALVAR_AGORA, salvarAgora)
     return () => {
       document.removeEventListener('visibilitychange', aoEsconder)
       window.removeEventListener('pagehide', salvarAgora)
+      window.removeEventListener(AVISO_SALVAR_AGORA, salvarAgora)
       salvarAgora()
     }
   }, [salvarAgora])

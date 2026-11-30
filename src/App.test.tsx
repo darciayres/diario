@@ -64,7 +64,7 @@ describe('barra lateral', () => {
 
   it('mostra o que está no Figma; o que o MVP ainda não prevê não faz nada', async () => {
     await abrirBarra()
-    for (const nome of ['Ver calendário', 'Novo lembrete', 'Configurações']) {
+    for (const nome of ['Ver calendário', 'Configurações']) {
       const item = barra().getByRole('button', { name: nome })
       expect(item).toHaveAttribute('aria-disabled', 'true')
       fireEvent.click(item)
@@ -455,5 +455,62 @@ describe('card Calendário da Centralizadora', () => {
     fireEvent.click(calendario().getByRole('button', { name: '15 de Outubro' }))
     await waitFor(() => expect(titulo()).toContain('15 de Outubro'))
     expect(window.location.hash).toBe('#2026-10-15')
+  })
+})
+
+describe('pop-up "Novo lembrete"', () => {
+  const popUp = () => within(screen.getByRole('dialog', { name: 'Novo lembrete' }))
+
+  it('pela barra lateral: escreve o lembrete no topo do dia escolhido, com a hora e a nota', async () => {
+    await salvarDia('2026-10-28', 'Viagem.')
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Novo lembrete' }))
+    expect(barraEstaAberta()).toBe(false)
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Título do lembrete' }), { target: { value: 'Médico' } })
+    fireEvent.change(popUp().getByLabelText('Dia do lembrete'), { target: { value: '2026-10-28' } })
+    fireEvent.change(popUp().getByLabelText('Hora do lembrete (opcional)'), { target: { value: '12:00' } })
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Nota' }), { target: { value: 'levar os exames' } })
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await carregarDia('2026-10-28')).toBe('hora/12:00 lembrete/ Médico\nlevar os exames\n/lembrete\nViagem.')
+  })
+
+  it('pela Central, sem hora; abre no dia de hoje', async () => {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Central' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Novo Lembrete' }))
+    expect(popUp().getByLabelText('Dia do lembrete')).toHaveValue('2026-10-21')
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Título do lembrete' }), { target: { value: 'Pagar a conta' } })
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await carregarDia('2026-10-21')).toBe('lembrete/ Pagar a conta\n/lembrete')
+    // O calendário da Central já mostra a marca no dia.
+    expect(await screen.findByRole('button', { name: /21 de Outubro, com lembrete/ })).toBeInTheDocument()
+  })
+
+  it('sem título, Salvar não salva; o X fecha sem escrever', async () => {
+    await abrirBarra()
+    fireEvent.click(barra().getByRole('button', { name: 'Novo lembrete' }))
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await act(async () => {})
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(popUp().getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await carregarDia('2026-10-21')).toBe('')
+  })
+
+  it('no dia aberto, o texto que ainda não foi salvo não se perde, e o lembrete aparece na tela', async () => {
+    render(<App />)
+    const editor = await acharEditor()
+    act(() => {
+      EditorView.findFromDOM(editor)!.dispatch({ changes: { from: 0, insert: 'Acordei.' } })
+    })
+    fireEvent.click(botaoDaBarra())
+    fireEvent.click(barra().getByRole('button', { name: 'Novo lembrete' }))
+    fireEvent.change(popUp().getByRole('textbox', { name: 'Título do lembrete' }), { target: { value: 'Médico' } })
+    fireEvent.click(popUp().getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await carregarDia('2026-10-21')).toBe('lembrete/ Médico\n/lembrete\nAcordei.')
+    await waitFor(() => expect(EditorView.findFromDOM(screen.getByRole('textbox', { name: 'Texto do dia' }))!.state.doc.toString()).toBe('lembrete/ Médico\n/lembrete\nAcordei.'))
   })
 })

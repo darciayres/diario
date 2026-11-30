@@ -91,7 +91,7 @@ Página **Mobile Prototype** do arquivo [DINT2-AV02](https://www.figma.com/desig
 - [x] 6.4 Marca de lembrete na faixa da semana.
 - [x] 6.5 Card Calendário na Centralizadora: o mês com os pontinhos de humor de cada dia (mesma regra da faixa da semana), a marca de lembrete e o dia de hoje destacado; setas para trocar de mês; tocar num dia abre esse dia.
 - [ ] 6.6 *(adiada: o grupo pensa depois)* Calendário em tela cheia, aberto por "ver calendário" no card e por "Ver calendário" na barra lateral.
-- [ ] 6.7 Pop-up "Novo lembrete", aberto pela Centralizadora e pelo botão de lembrete da barra lateral: ao salvar, escreve o lembrete no dia escolhido, no formato do `PRODUTO.md`.
+- [x] 6.7 Pop-up "Novo lembrete", aberto pela Centralizadora e pelo botão de lembrete da barra lateral: ao salvar, escreve o lembrete no dia escolhido, no formato do `PRODUTO.md`.
 
 ### Fase 7 — Boas-vindas
 - [ ] 7.1 Boas-vindas na primeira abertura, com 5 telas (Bem-vindo, Tudo é texto, Seu dia em momentos, Seus dados ficam com você, Tudo pronto), "Próximo", "Pular" e pontinhos de progresso. "Pular" leva para Tudo pronto; "Começar" abre Hoje com o texto de exemplo.

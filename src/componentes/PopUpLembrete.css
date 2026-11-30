@@ -1,0 +1,94 @@
+/* Pop-up "Novo lembrete" (Figma: "Pop-up - New", variante Evento). A caixa, o cabeçalho, o fundo
+   desfocado, a nota e o botão Salvar são os do pop-up de terapia (PopUpTerapia.css). */
+
+/* Título (Figma: "Type Here"). */
+.pop-up-lembrete__titulo {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 9px;
+  background: none;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}
+
+.pop-up-lembrete__titulo::placeholder {
+  color: var(--texto-secundario);
+}
+
+.pop-up-lembrete__horario {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* "Início:" com o dia e a hora (Figma: "Time Set", Default). */
+.pop-up-lembrete__inicio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 8px;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}
+
+.pop-up-lembrete__data-e-hora {
+  display: flex;
+  gap: 16px;
+}
+
+.pop-up-lembrete__campo-curto {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid var(--borda-padrao);
+  border-radius: 4px;
+  background: none;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}
+
+/* "Período" e o interruptor desligado (Figma: "Switch", Default, Off). */
+.pop-up-lembrete__periodo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  color: var(--texto-principal);
+  font: var(--tipo-corpo-pequeno);
+}
+
+.pop-up-lembrete__interruptor {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 22px;
+}
+
+/* O desenho do Figma vem com a sombra em volta: 6 px à esquerda e 16 px em cima. */
+.pop-up-lembrete__interruptor img {
+  position: absolute;
+  top: -16px;
+  left: -6px;
+}
+
+.pop-up-lembrete__nota {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Figma: a nota tem quatro linhas de altura. */
+.pop-up-lembrete__campo-da-nota {
+  height: 106px;
+}
+
+.pop-up-lembrete__nota .pop-up-terapia__legenda {
+  margin-bottom: 0;
+}
