@@ -93,7 +93,6 @@ export function ListaDeDias({ hoje, visivel, aoAbrirDia }: Props) {
             {horas.map((hora, i) => (
               <li key={`${hora}-${i}`}>
                 <button type="button" className="lista-de-dias__horario" onClick={() => aoAbrirDia(data, hora)}>
-                  <img src={iconeSeta} alt="" width={14} height={14} />
                   {hora}
                 </button>
               </li>

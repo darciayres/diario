@@ -99,16 +99,16 @@ button.lista-de-dias__seta::after {
   transition-timing-function: ease-out;
 }
 
+/* As horas ficam recuadas em relação ao nome do dia (que começa a 32 px), sem setinha. */
 .lista-de-dias__horarios > ul {
   min-height: 0;
   overflow: hidden;
-  padding: 0 32px;
+  padding: 0 32px 0 50px;
 }
 
 .lista-de-dias__horario {
   display: flex;
   align-items: center;
-  gap: 4px;
   min-height: 44px;
   padding: 0;
 }
