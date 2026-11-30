@@ -3,7 +3,7 @@
 // - dois Enters seguidos (uma linha em branco) dentro de um tópico aberto fecham o tópico: o app
 //   escreve `/terapia` no começo dessa linha. Num lembrete aberto, o mesmo com `/lembrete`.
 import { EditorState, type Extension, type TransactionSpec } from '@codemirror/state'
-import { parse, terapiaDaLinha } from '../parser/index.ts'
+import { lembreteDaLinha, parse, terapiaDaLinha } from '../parser/index.ts'
 
 /** Início e fim da linha onde está `pos`, e o número dela (a partir de 0). */
 function linhaEm(texto: string, pos: number) {
@@ -47,6 +47,32 @@ export function fechamentoDoEnter(texto: string, cursor: number): '/terapia' | '
   return null
 }
 
+/**
+ * Função pura: ao fechar com dois Enters um tópico (ou lembrete) que já tinha fechamento mais abaixo
+ * (a pessoa deu os Enters no meio dele), esse fechamento antigo ficaria solto. Devolve o trecho dele
+ * para tirar (a linha e uma quebra de linha), ou null se não há. `linha` é a linha vazia (a partir de 0).
+ */
+export function fechamentoAntigoDepois(
+  texto: string,
+  linha: number,
+  fecha: '/terapia' | '/lembrete',
+): { de: number; ate: number } | null {
+  const linhas = texto.split('\n')
+  let inicio = linhas.slice(0, linha + 1).reduce((soma, l) => soma + l.length + 1, 0)
+  for (let n = linha + 1; n < linhas.length; n++) {
+    const conteudo = linhas[n]
+    // Um terapia/ ou lembrete/ novo: o que vem depois já é de outro tópico ou lembrete.
+    if (terapiaDaLinha(conteudo) || lembreteDaLinha(conteudo)) return null
+    if (conteudo.trim().toLowerCase() === fecha) {
+      return n < linhas.length - 1 ? { de: inicio, ate: inicio + conteudo.length + 1 } : { de: inicio - 1, ate: inicio + conteudo.length }
+    }
+    // Uma linha em branco já separava o tópico do resto: dali para baixo não é mais dele.
+    if (conteudo.trim() === '') return null
+    inicio += conteudo.length + 1
+  }
+  return null
+}
+
 /** Só o que a pessoa digita: texto colado, arrastado ou escrito por um botão fica como está. */
 function foiDigitado(tr: Parameters<Parameters<typeof EditorState.transactionFilter.of>[0]>[0]): boolean {
   if (tr.isUserEvent('input.paste') || tr.isUserEvent('input.drop') || tr.isUserEvent('input.botao')) return false
@@ -68,8 +94,13 @@ export function regrasDaTerapia(): Extension {
     const fecha = de === ate && /^\n\s*$/.test(texto) ? fechamentoDoEnter(tr.startState.doc.toString(), de) : null
     if (fecha) {
       const linha = tr.startState.doc.lineAt(de)
+      // Se o tópico já tinha fechamento mais abaixo, ele sai (senão ficaria um /terapia solto).
+      const antigo = fechamentoAntigoDepois(tr.startState.doc.toString(), linha.number - 1, fecha)
       const fechamento: TransactionSpec = {
-        changes: { from: linha.from, to: linha.to, insert: `${fecha}\n` },
+        changes: [
+          { from: linha.from, to: linha.to, insert: `${fecha}\n` },
+          ...(antigo ? [{ from: antigo.de, to: antigo.ate }] : []),
+        ],
         selection: { anchor: linha.from + fecha.length + 1 },
         scrollIntoView: true,
         userEvent: 'input.terapia',

@@ -440,6 +440,22 @@ describe('Tela do dia (hoje)', () => {
       expect(vista.state.selection.main.head).toBe(vista.state.doc.length) // o cursor continua no fim
     })
 
+    it('dois Enters no meio de um tópico já fechado: o /terapia antigo não fica solto', async () => {
+      await salvarDia(HOJE, 'terapia(T)/ Prazos\n/terapia\nDepois.')
+      render(<Hoje />)
+      const editor = await acharEditor()
+      fireEvent.click(screen.getByRole('button', { name: 'Escrever' }))
+      const vista = vistaDe(editor)
+      act(() => {
+        vista.dispatch({ selection: { anchor: 'terapia(T)/ Prazos'.length } })
+      })
+      digitar(editor, '\n')
+      digitar(editor, '\n')
+      await esperarArrumar()
+      expect(textoDo(editor)).toBe('terapia(T)/ Prazos\n/terapia\n\nDepois.')
+      expect(vista.state.selection.main.head).toBe('terapia(T)/ Prazos\n/terapia\n'.length)
+    })
+
     it('dentro de um tópico de terapia, hora/ e humor/ vão para antes do terapia/ quando o cursor sai da linha', async () => {
       const editor = await abrirEscrevendo()
       digitar(editor, 'terapia(T)/ falar da comida hora/14:30 humor/3')

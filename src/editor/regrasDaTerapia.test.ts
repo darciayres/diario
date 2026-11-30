@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { enterFechaOTopico, fechamentoDoEnter, ondeCompletarALetra } from './regrasDaTerapia.ts'
+import { enterFechaOTopico, fechamentoAntigoDepois, fechamentoDoEnter, ondeCompletarALetra } from './regrasDaTerapia.ts'
 
 /** Lê um texto com | marcando o cursor. */
 const ler = (marcado: string) => [marcado.replace('|', ''), marcado.indexOf('|')] as const
@@ -34,5 +34,18 @@ describe('dois Enters dentro de um lembrete aberto', () => {
     expect(fechamentoDoEnter('lembrete/ Médico\nlevar exames\n', 30)).toBe('/lembrete')
     expect(fechamentoDoEnter('terapia(T)/ Prazos\n', 19)).toBe('/terapia')
     expect(fechamentoDoEnter('lembrete/ Médico\n/lembrete\n', 27)).toBeNull()
+  })
+})
+
+describe('fechamento antigo que ficaria solto', () => {
+  it('logo abaixo da linha vazia, ou depois de mais linhas do tópico', () => {
+    const texto = 'terapia(T)/ Prazos\n\n/terapia\nDepois.'
+    expect(fechamentoAntigoDepois(texto, 1, '/terapia')).toEqual({ de: 20, ate: 29 })
+    expect(fechamentoAntigoDepois('lembrete/ A\n\nmais\n/lembrete', 1, '/lembrete')).toEqual({ de: 17, ate: 27 })
+  })
+
+  it('não mexe no fechamento de outro tópico, nem depois de uma linha em branco', () => {
+    expect(fechamentoAntigoDepois('terapia(T)/ A\n\nterapia(T)/ B\n/terapia', 1, '/terapia')).toBeNull()
+    expect(fechamentoAntigoDepois('terapia(T)/ A\n\nDepois.\n\n/terapia', 1, '/terapia')).toBeNull()
   })
 })
